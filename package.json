@@ -1,0 +1,11 @@
+{
+  "name": "fc-scout",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=22.6" },
+  "scripts": {
+    "dev": "node --experimental-strip-types --no-warnings scripts/dev-server.ts",
+    "test": "node --experimental-strip-types --no-warnings --test tests/analyze.test.ts",
+    "sync-meta": "node --experimental-strip-types --no-warnings scripts/sync-meta.ts"
+  }
+}
