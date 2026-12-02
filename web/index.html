@@ -3,36 +3,47 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>FC 스카우터 — 상대 전력 분석</title>
-  <meta name="description" content="FC 온라인 상대 닉네임만 넣으면 최근 공식경기로 성향·포메이션·슛 위치·공략법을 바로 보여줍니다.">
-  <meta name="theme-color" content="#0b1210">
+  <title>FC 스카우터</title>
+  <meta name="description" content="FC 온라인 상대 닉네임만 넣으면 최근 공식경기로 성향과 공략법을 알려드려요.">
+  <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#17171c" media="(prefers-color-scheme: dark)">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <header class="top">
-    <a class="brand" href="./">FC 스카우터</a>
-    <form id="search" class="search" autocomplete="off">
-      <input id="q" name="q" type="search" placeholder="상대 닉네임" aria-label="상대 닉네임" enterkeyhint="search" autofocus required maxlength="30">
-      <select id="limit" aria-label="분석할 경기 수">
-        <option value="10">10판</option>
-        <option value="20" selected>20판</option>
-        <option value="50">50판</option>
-      </select>
-      <button type="submit">분석</button>
-    </form>
+  <header class="bar">
+    <button id="back" class="icon" type="button" aria-label="뒤로" hidden>
+      <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button>
+    <span class="brand">FC 스카우터</span>
   </header>
 
-  <main id="main">
-    <section id="intro" class="intro">
-      <h1>매칭된 상대, 2초 만에 파악</h1>
-      <p>닉네임을 넣으면 최근 공식경기로 상대의 포메이션, 슛 위치, 득점·실점 시간대, 공략법을 보여줍니다.</p>
-      <ul id="history" class="history" aria-label="최근 검색"></ul>
+  <main>
+    <section id="home" class="home">
+      <h1>상대 닉네임을<br>알려주세요</h1>
+      <form id="search" autocomplete="off">
+        <input id="q" type="search" placeholder="닉네임" aria-label="상대 닉네임" enterkeyhint="search" maxlength="30" required>
+        <button class="cta" type="submit">분석하기</button>
+      </form>
+      <div id="recent" class="recent" hidden>
+        <h2>최근 검색</h2>
+        <ul></ul>
+      </div>
     </section>
-    <section id="status" class="status" hidden></section>
-    <section id="report" class="report" hidden></section>
+
+    <section id="loading" class="loading" hidden aria-live="polite">
+      <p class="sub" id="loading-name"></p>
+      <div class="sk sk-title"></div>
+      <div class="sk sk-line"></div>
+      <div class="sk sk-block"></div>
+      <div class="sk sk-block"></div>
+    </section>
+
+    <section id="message" class="message" hidden aria-live="polite"></section>
+    <section id="report" hidden></section>
   </main>
 
-  <footer class="foot">Data based on NEXON Open API · 넥슨과 무관한 비공식 서비스입니다.</footer>
+  <footer class="foot">Data based on NEXON Open API<br>넥슨과 관계없는 비공식 서비스예요</footer>
   <script src="config.js"></script>
   <script src="app.js"></script>
 </body>

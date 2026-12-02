@@ -100,6 +100,7 @@ test("전적·시간대·null 경기 처리", () => {
   assert.ok(r.tags.some((t) => t.key === "through"));
   assert.ok(r.tags.some((t) => t.key === "gamepad"));
   assert.ok(r.tips.some((t) => t.includes("2판뿐")));
+  assert.equal(r.headline, "스루패스로 뒷공간을 노리는 상대예요");
 });
 
 test("경기가 없으면 빈 리포트", () => {
@@ -107,4 +108,5 @@ test("경기가 없으면 빈 리포트", () => {
   assert.equal(r.games, 0);
   assert.equal(r.formation, null);
   assert.equal(r.shooting.onTargetRate, null);
+  assert.equal(r.headline, "최근 경기 기록이 없어요");
 });
