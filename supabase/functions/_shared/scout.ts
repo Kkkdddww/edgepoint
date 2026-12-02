@@ -2,6 +2,7 @@
 import { analyze, type Report } from "./analyze.ts";
 import { seasonOf } from "./codes.ts";
 import { NexonClient, pMap } from "./nexon.ts";
+import { MIN_GAMES, playerDivision, reportMetrics, type Standing, standings } from "./percentile.ts";
 import type { Store } from "./store.ts";
 import type { MatchDetail } from "./types.ts";
 
@@ -20,6 +21,8 @@ export interface ScoutResult {
   maxDivision: { matchType: number; division: number; achievementDate: string }[];
   matchType: number;
   report: Report;
+  /** 같은 등급 구간 유저 대비 순위. 경기 수나 분포 표본이 모자라면 null. */
+  standing: { tier: string; division: number; sampleSize: number; items: Standing[] } | null;
   meta: { cachedMatches: number; fetchedMatches: number; failedMatches: number; ms: number };
 }
 
@@ -84,6 +87,16 @@ export async function scout(
     p.season = s ? s.replace(/\s*\(.*\)\s*$/, "") : undefined;
   }
 
+  let standing: ScoutResult["standing"] = null;
+  const division = playerDivision(ouid, matches);
+  if (report.analyzedGames >= MIN_GAMES && division != null) {
+    const dist = await store.getDistributions().catch(() => null);
+    if (dist) {
+      const st = standings(reportMetrics(report), dist, division);
+      if (st.tier && st.items.length) standing = { tier: st.tier, division, sampleSize: st.sampleSize, items: st.items };
+    }
+  }
+
   return {
     nickname: basic?.nickname ?? nickname,
     ouid,
@@ -91,6 +104,7 @@ export async function scout(
     maxDivision,
     matchType,
     report,
+    standing,
     meta: { cachedMatches: cached.size, fetchedMatches: fetched.length, failedMatches: failed, ms: Date.now() - t0 },
   };
 }

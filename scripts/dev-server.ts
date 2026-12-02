@@ -12,6 +12,10 @@ const key = process.env.NEXON_API_KEY ?? (await readFile("api_key.txt", "utf8").
 if (!key) throw new Error("NEXON_API_KEY 또는 api_key.txt가 필요합니다");
 const api = new NexonClient(key);
 const store = new MemoryStore();
+// npm run collect && npm run percentiles 로 만든 분위수 표가 있으면 쓴다.
+store.distributions = await readFile("data/distributions.json", "utf8")
+  .then((t) => JSON.parse(t).dist)
+  .catch(() => null);
 const META = "https://open.api.nexon.com/static/fconline/meta";
 
 let metaLoading: Promise<void> | null = null;

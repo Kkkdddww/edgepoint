@@ -63,3 +63,11 @@ create or replace function fc_purge_stale() returns void language sql as $$
   delete from fc_match_list  where fetched_at < now() - interval '1 day';
   delete from fc_nickname    where fetched_at < now() - interval '30 days';
 $$;
+
+-- 등급 구간별 분위수 표 (수집기가 하루 한 번 id='latest'로 덮어쓴다)
+create table if not exists fc_percentile (
+  id       text primary key,
+  built_at timestamptz not null default now(),
+  data     jsonb not null
+);
+alter table fc_percentile enable row level security;

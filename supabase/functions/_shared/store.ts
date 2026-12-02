@@ -1,4 +1,5 @@
 // 캐시 저장소. 운영은 Supabase(PostgREST), 로컬 개발과 테스트는 메모리.
+import type { Distributions } from "./percentile.ts";
 import type { MatchDetail } from "./types.ts";
 
 export interface PlayerMeta {
@@ -15,6 +16,8 @@ export interface Store {
   putMatches(matches: MatchDetail[]): Promise<void>;
   getPlayerNames(spIds: number[]): Promise<Map<number, string>>;
   getSeasonNames(): Promise<Map<number, string>>;
+  /** 등급 구간별 분위수 표. 아직 없으면 null. */
+  getDistributions(): Promise<Distributions | null>;
 }
 
 const now = () => Date.now();
@@ -25,6 +28,7 @@ export class MemoryStore implements Store {
   matches = new Map<string, { v: MatchDetail; t: number }>();
   playerNames = new Map<number, string>();
   seasonNames = new Map<number, string>();
+  distributions: Distributions | null = null;
 
   async getOuid(nickname: string, maxAgeMs: number) {
     const e = this.ouids.get(nickname);
@@ -62,11 +66,15 @@ export class MemoryStore implements Store {
   async getSeasonNames() {
     return this.seasonNames;
   }
+  async getDistributions() {
+    return this.distributions;
+  }
 }
 
 /** Supabase PostgREST를 fetch로 직접 호출한다(의존성 없음). 서비스 롤 키는 서버에서만 쓴다. */
 export class SupabaseStore implements Store {
   private seasonCache: Map<number, string> | null = null;
+  private distCache: { v: Distributions | null; t: number } | null = null;
   private url: string;
   private serviceKey: string;
   constructor(url: string, serviceKey: string) {
@@ -162,5 +170,13 @@ export class SupabaseStore implements Store {
       this.seasonCache = new Map(rows.map((r: { season_id: number; class_name: string }) => [r.season_id, r.class_name]));
     }
     return this.seasonCache;
+  }
+  async getDistributions() {
+    // 하루 한 번 다시 계산되므로 인스턴스 안에서 10분 캐시한다.
+    if (!this.distCache || now() - this.distCache.t > 10 * 60_000) {
+      const rows = await (await this.rest("fc_percentile?select=data&id=eq.latest")).json();
+      this.distCache = { v: rows[0]?.data ?? null, t: now() };
+    }
+    return this.distCache.v;
   }
 }

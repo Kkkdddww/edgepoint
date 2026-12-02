@@ -4,3 +4,4 @@ api_key.txt
 node_modules/
 supabase/.temp/
 supabase/.branches/
+data/

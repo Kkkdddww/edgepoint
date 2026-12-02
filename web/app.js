@@ -117,8 +117,12 @@ function render(d) {
   const official = d.maxDivision.find((m) => m.matchType === 50);
   const sub = [esc(d.nickname), official ? DIVISIONS[official.division] : null, CONTROLLER[r.controller]]
     .filter(Boolean).join(" · ");
-  const chips = r.tags.filter((t) => !CONTROLLER[t.key]).slice(0, 3)
-    .map((t) => `<span class="chip">${esc(t.label)}</span>`).join("");
+  const best = d.standing?.items.filter((i) => i.better !== 0).sort((a, b) => a.top - b.top)[0];
+  const chipTexts = [
+    ...(best && best.top <= 15 ? [`${best.label} 상위 ${best.top}%`] : []),
+    ...r.tags.filter((t) => !CONTROLLER[t.key]).map((t) => t.label),
+  ];
+  const chips = chipTexts.slice(0, 3).map((t) => `<span class="chip">${esc(t)}</span>`).join("");
 
   const head = `<div class="head">
     <p class="sub">${sub}</p>
@@ -134,6 +138,7 @@ function render(d) {
   $("#report").innerHTML = [
     head,
     recordSec(r),
+    standingSec(d.standing),
     r.tips.length ? sec("이렇게 막아보세요", `<ol class="tips">${r.tips.slice(0, 3).map((t) => `<li>${esc(t)}</li>`).join("")}</ol>`) : "",
     numbersSec(r),
     formationSec(r),
@@ -156,6 +161,27 @@ function recordSec(r) {
     <div class="record"><span class="big">${win}승 ${draw}무 ${loss}패</span>
       ${total ? `<span class="rate">승률 ${Math.round((win / total) * 100)}%</span>` : ""}</div>
     <div class="dots" aria-label="오래된 경기부터 최근 경기 순 결과">${dots}</div>`);
+}
+
+function rankText(top) {
+  return top <= 50 ? `상위 ${top}%` : `하위 ${Math.max(1, 101 - top)}%`;
+}
+
+function standingSec(st) {
+  if (!st) return "";
+  // 좋고 나쁨이 있는 지표만, 잘하는 것부터
+  const items = st.items.filter((i) => i.better !== 0).sort((a, b) => a.top - b.top);
+  if (!items.length) return "";
+  const rows = items.slice(0, 6).map((i) => {
+    const cls = i.top <= 30 ? "w-t" : i.top >= 70 ? "l-t" : "";
+    const fill = Math.max(4, 101 - i.top);
+    return `<li><span class="k">${esc(i.label)}</span>
+      <span class="v ${cls}">${rankText(i.top)}<span class="meter"><i style="width:${fill}%"></i></span></span></li>`;
+  }).join("");
+  const note = st.sampleSize < 100 ? ` · 아직 표본이 적어요` : "";
+  return sec(`${esc(st.tier)} 유저와 비교하면`, `
+    <ul class="rows">${rows}</ul>
+    <p class="sub note">같은 구간 ${st.sampleSize}명의 최근 경기와 비교했어요${note}</p>`);
 }
 
 function numbersSec(r) {

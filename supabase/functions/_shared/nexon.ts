@@ -16,6 +16,8 @@ export class NexonError extends Error {
 export class NexonClient {
   private apiKey: string;
   private base: string;
+  /** 호출 수와 429 재시도 수 (수집기가 속도 조절에 쓴다) */
+  stats = { calls: 0, rateLimited: 0 };
   constructor(apiKey: string, base = NEXON_BASE) {
     this.apiKey = apiKey;
     this.base = base;
@@ -26,7 +28,9 @@ export class NexonClient {
     const url = `${this.base}${path}${qs.size ? `?${qs}` : ""}`;
     // 호출 한도는 문서에 수치가 없고 429만 명시돼 있다 → 지수 백오프로 재시도.
     for (let attempt = 0; ; attempt++) {
+      this.stats.calls++;
       const res = await fetch(url, { headers: { "x-nxopen-api-key": this.apiKey } });
+      if (res.status === 429) this.stats.rateLimited++;
       if (res.ok) return await res.json() as T;
       const retryable = res.status === 429 || res.status >= 500;
       if (retryable && attempt < 3) {
