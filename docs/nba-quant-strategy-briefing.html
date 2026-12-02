@@ -1,0 +1,478 @@
+<title>NBA 퀀트 전략 브리핑</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap">
+<style>
+/* Layout: single-column research note, 880px reading column; margin rail for section codes; tables scroll inside their own frames */
+:root{
+  --paper:#F4F6F5; --sheet:#FFFFFF; --ink:#15212B; --ink-2:#44535F; --ink-3:#6E7C87;
+  --rule:#D6DDE0; --wash:#EAF0EF;
+  --teal:#0D6B66; --teal-wash:#E1EFED;
+  --signal:#C9561F; --signal-wash:#FBEDE5;
+  --good:#2C7A3F; --warn:#A86A00; --bad:#B23A2E;
+  --font-body:"IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;
+  --font-mono:"IBM Plex Mono",ui-monospace,"SFMono-Regular",Menlo,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --paper:#0F161C; --sheet:#151F27; --ink:#E6ECEF; --ink-2:#B5C1C9; --ink-3:#8796A1;
+  --rule:#2A3843; --wash:#1B2731; --teal:#4FB8AE; --teal-wash:#173431;
+  --signal:#F08A52; --signal-wash:#3A2419; --good:#6BC383; --warn:#E0A63A; --bad:#EE7A6C; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --paper:#0F161C; --sheet:#151F27; --ink:#E6ECEF; --ink-2:#B5C1C9; --ink-3:#8796A1;
+  --rule:#2A3843; --wash:#1B2731; --teal:#4FB8AE; --teal-wash:#173431;
+  --signal:#F08A52; --signal-wash:#3A2419; --good:#6BC383; --warn:#E0A63A; --bad:#EE7A6C; color-scheme:dark}
+
+*{box-sizing:border-box}
+body{background:var(--paper);color:var(--ink);font-family:var(--font-body);font-size:16px;line-height:1.72;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0 64px;
+  word-break:keep-all;overflow-wrap:break-word}
+.wrap{max-width:880px;margin:0 auto}
+a{color:var(--teal);text-underline-offset:3px}
+a:focus-visible{outline:2px solid var(--signal);outline-offset:2px}
+h1,h2,h3{text-wrap:balance;line-height:1.3;margin:0}
+p{margin:0}
+.mono{font-family:var(--font-mono)}
+.num{font-variant-numeric:tabular-nums}
+
+/* masthead */
+.mast{border-bottom:3px solid var(--ink);padding-block:40px 22px;display:grid;gap:18px}
+.meta{display:flex;flex-wrap:wrap;gap:6px 22px;font-family:var(--font-mono);font-size:12px;letter-spacing:.06em;color:var(--ink-3);text-transform:uppercase}
+.meta b{color:var(--ink);font-weight:600}
+.stamp{color:var(--signal);border:1px solid var(--signal);padding:0 8px;border-radius:2px}
+.mast h1{font-size:clamp(28px,5vw,42px);font-weight:700;letter-spacing:-.02em}
+.mast .sub{font-size:18px;color:var(--ink-2);max-width:62ch}
+
+/* section */
+section{padding-block:44px 8px;display:grid;gap:18px}
+.sh{display:flex;align-items:baseline;gap:14px;border-bottom:1px solid var(--rule);padding-bottom:10px}
+.sh .code{font-family:var(--font-mono);font-size:13px;color:var(--signal);font-weight:600;letter-spacing:.04em;flex:none}
+.sh h2{font-size:24px;font-weight:700;letter-spacing:-.01em}
+h3{font-size:17px;font-weight:700;margin-top:6px}
+.lead{font-size:17px;color:var(--ink-2);max-width:70ch}
+.prose{display:grid;gap:12px;max-width:72ch}
+ul.tight{margin:0;padding-left:1.2em;display:grid;gap:6px}
+
+/* BLUF */
+.bluf{background:var(--sheet);border:1px solid var(--rule);border-top:4px solid var(--teal);padding:22px 24px;display:grid;gap:14px}
+.bluf .label{font-family:var(--font-mono);font-size:12px;letter-spacing:.1em;color:var(--teal);font-weight:600}
+.bluf ol{margin:0;padding-left:1.3em;display:grid;gap:10px}
+.bluf li::marker{font-family:var(--font-mono);color:var(--teal);font-weight:600}
+
+/* figure tiles */
+.tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;background:var(--rule);border:1px solid var(--rule)}
+.tile{background:var(--sheet);padding:16px 16px 14px;display:grid;gap:4px;align-content:start;min-width:0}
+.tile .v{font-family:var(--font-mono);font-size:26px;font-weight:600;letter-spacing:-.02em;color:var(--ink)}
+.tile .v.hot{color:var(--signal)}
+.tile .k{font-size:13px;color:var(--ink-2);line-height:1.5}
+.tile .s{font-size:11.5px;color:var(--ink-3);font-family:var(--font-mono)}
+@media (max-width:760px){.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* tables */
+.tbl{overflow-x:auto;border:1px solid var(--rule);background:var(--sheet)}
+table{border-collapse:collapse;width:100%;font-size:14.5px;line-height:1.6}
+th,td{text-align:left;vertical-align:top;padding:10px 14px;border-bottom:1px solid var(--rule)}
+th{font-size:12px;font-family:var(--font-mono);letter-spacing:.06em;text-transform:uppercase;color:var(--ink-3);font-weight:600;background:var(--wash)}
+tr:last-child td{border-bottom:0}
+td.k{font-weight:600;white-space:nowrap}
+.tbl.wide table{min-width:720px}
+caption{caption-side:bottom;text-align:left;font-size:12.5px;color:var(--ink-3);padding:8px 14px}
+
+/* chips */
+.chip{display:inline-block;font-family:var(--font-mono);font-size:11.5px;font-weight:600;letter-spacing:.04em;padding:1px 8px;border-radius:3px;white-space:nowrap}
+.keep{color:var(--good);background:color-mix(in srgb,var(--good) 12%,transparent)}
+.fix{color:var(--warn);background:color-mix(in srgb,var(--warn) 14%,transparent)}
+.chg{color:var(--bad);background:color-mix(in srgb,var(--bad) 12%,transparent)}
+
+/* callout */
+.note{border-left:3px solid var(--signal);background:var(--signal-wash);padding:14px 18px;display:grid;gap:6px;font-size:15px}
+.note b.t{font-family:var(--font-mono);font-size:12px;letter-spacing:.08em;color:var(--signal)}
+.note.teal{border-color:var(--teal);background:var(--teal-wash)}
+.note.teal b.t{color:var(--teal)}
+
+/* edge map */
+.edges{display:grid;gap:10px}
+.edge{display:grid;grid-template-columns:150px 1fr 120px;gap:16px;align-items:center;background:var(--sheet);border:1px solid var(--rule);padding:14px 16px}
+.edge .name{font-weight:700}
+.edge .name small{display:block;font-weight:400;font-size:12px;color:var(--ink-3);font-family:var(--font-mono)}
+.edge .desc{font-size:14.5px;color:var(--ink-2);min-width:0}
+.bar{height:8px;background:var(--wash);border-radius:4px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--teal);border-radius:4px}
+.edge .rate{display:grid;gap:4px;font-family:var(--font-mono);font-size:11.5px;color:var(--ink-3)}
+@media (max-width:640px){.edge{grid-template-columns:1fr}}
+
+/* architecture */
+.arch{display:grid;gap:0;border:1px solid var(--rule);background:var(--sheet)}
+.layer{display:grid;grid-template-columns:64px 1fr;border-bottom:1px solid var(--rule)}
+.layer:last-child{border-bottom:0}
+.layer .lno{font-family:var(--font-mono);font-size:13px;font-weight:600;color:var(--teal);padding:16px 0 0 16px;border-right:1px solid var(--rule);background:var(--wash)}
+.layer .lbody{padding:14px 18px;display:grid;gap:6px;min-width:0}
+.layer .lbody h3{margin:0;font-size:16px}
+.layer .lbody p{font-size:14.5px;color:var(--ink-2)}
+.layer.core .lno{background:var(--teal);color:var(--sheet)}
+code,.formula{font-family:var(--font-mono);font-size:13.5px}
+.formula{display:block;background:var(--wash);padding:10px 12px;border-radius:3px;overflow-x:auto;white-space:pre;color:var(--ink);line-height:1.6}
+
+/* gantt */
+.gantt{border:1px solid var(--rule);background:var(--sheet);overflow-x:auto}
+.ginner{min-width:680px;display:grid;grid-template-columns:200px repeat(20,1fr);font-size:13px}
+.ghead{font-family:var(--font-mono);font-size:11px;color:var(--ink-3);padding:8px 0;border-bottom:1px solid var(--rule);text-align:center}
+.ghead.first{text-align:left;padding-left:14px}
+.grow-label{padding:10px 14px;border-bottom:1px solid var(--rule);font-weight:600;line-height:1.4}
+.grow-label small{display:block;font-weight:400;color:var(--ink-3);font-size:12px}
+.gcell{border-bottom:1px solid var(--rule);position:relative}
+.gbar{position:absolute;top:50%;height:14px;transform:translateY(-50%);border-radius:2px;background:var(--teal)}
+.gbar.sig{background:var(--signal)}
+.gbar.soft{background:color-mix(in srgb,var(--teal) 45%,transparent)}
+
+/* gates */
+.gates{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.gate{background:var(--sheet);border:1px solid var(--rule);padding:14px 16px;display:grid;gap:6px;align-content:start}
+.gate .gid{font-family:var(--font-mono);font-weight:600;color:var(--signal);font-size:13px}
+.gate h3{margin:0;font-size:15.5px}
+.gate p{font-size:14px;color:var(--ink-2)}
+.gate .pass{font-size:13px;border-top:1px dashed var(--rule);padding-top:8px;color:var(--ink)}
+.gate .pass b{font-family:var(--font-mono);font-size:11px;letter-spacing:.06em;color:var(--teal)}
+
+/* decisions */
+.decide{display:grid;gap:10px}
+.dq{display:grid;grid-template-columns:44px 1fr;gap:12px;background:var(--sheet);border:1px solid var(--rule);padding:14px 16px}
+.dq .n{font-family:var(--font-mono);font-weight:600;color:var(--sheet);background:var(--ink);height:32px;width:32px;display:grid;place-items:center;border-radius:2px;font-size:13px}
+.dq h3{margin:0 0 4px;font-size:16px}
+.dq p{font-size:14.5px;color:var(--ink-2)}
+.dq .rec{color:var(--teal);font-weight:600}
+
+.refs ol{margin:0;padding-left:1.4em;display:grid;gap:6px;font-size:13.5px;color:var(--ink-2)}
+.refs li::marker{font-family:var(--font-mono);font-size:12px;color:var(--ink-3)}
+footer{margin-top:40px;padding-top:16px;border-top:1px solid var(--rule);font-size:12.5px;color:var(--ink-3)}
+</style>
+
+<div class="wrap">
+
+<header class="mast">
+  <div class="meta">
+    <span>DOC <b>SQ-STR-001</b></span>
+    <span>기준일 <b>2026-12-02</b></span>
+    <span>작성 <b>Strategy &amp; Trading Dev</b></span>
+    <span class="stamp">내부 검토용</span>
+  </div>
+  <h1>NBA 퀀트 전략 브리핑</h1>
+  <p class="sub">기존 두 보고서(연구·적용 / 사업·기술 타당성)를 재검토하고, 추가 선행연구와 시장 구조 조사를 바탕으로 "무엇으로, 어디서, 어떤 순서로" 엣지를 찾을지 제안합니다.</p>
+</header>
+
+<!-- 00 -->
+<section id="summary">
+  <div class="sh"><span class="code">00</span><h2>핵심 요약</h2></div>
+  <div class="bluf">
+    <span class="label">BOTTOM LINE</span>
+    <ol>
+      <li><b>예측 엔진이 아니라 "가격 대비 엔진"을 만들어야 합니다.</b> NBA 메인 라인(moneyline·spread·total)의 closing price는 세계에서 가장 효율적인 스포츠 가격 중 하나입니다. 처음부터 승률을 다시 추정하는 Elo+XGBoost 설계보다, 시장의 no-vig 확률을 출발점(prior)으로 두고 <b>시장이 아직 반영하지 않은 정보</b>만 더하는 구조가 연구 근거상 더 유리합니다.</li>
+      <li><b>국내 실거래 경로는 구조적으로 매우 좁습니다.</b> 국내 합법 시장은 베트맨 프로토(고정배당률식)뿐이고, 법정 환급 범위는 사업연도 발매총액의 50~70%입니다. 해외 샤프 시장이 붙이는 마진(수 % 수준)과 비교하면 이 마진을 정확도로 넘기는 것은 사실상 불가능합니다. 남는 가설은 <b>글로벌 시장이 움직였는데 프로토 배당이 따라오지 못한 순간(stale price)</b> 하나입니다.</li>
+      <li><b>엣지의 원천 순서는 정보 속도 &gt; 시장 선택 &gt; 선수 단위 모델 &gt; 알고리즘입니다.</b> 딥러닝 도입은 마지막 순서입니다.</li>
+      <li><b>과거 배당 스냅샷은 나중에 돈 주고도 온전히 사기 어렵습니다.</b> 기존 보고서는 배당을 "2단계"로 미뤘지만, 이번 주부터 배당·부상 리포트 수집기를 돌려야 2026-27 시즌 안에 실시간 페이퍼 트레이딩 표본을 쌓을 수 있습니다.</li>
+      <li><b>성공 판정은 ROI가 아니라 CLV(Closing Line Value)와 시장 대비 Log Loss로 합니다.</b> ROI로 55% 적중을 통계적으로 증명하려면 약 1,400건이 필요합니다. 한 시즌 안에 만들 수 있는 근거가 아닙니다.</li>
+    </ol>
+  </div>
+
+  <div class="tiles">
+    <div class="tile"><span class="v hot num">50–70%</span><span class="k">프로토(고정배당률식) 법정 환급 범위</span><span class="s">국민체육진흥법 시행령 §33</span></div>
+    <div class="tile"><span class="v num">52.38%</span><span class="k">-110 배당 기준 손익분기 적중률</span><span class="s">110 / 210</span></div>
+    <div class="tile"><span class="v num">≈1,386</span><span class="k">55% 적중을 95% 신뢰로 입증하는 데 필요한 베팅 수</span><span class="s">ROI ≈ +5.0%</span></div>
+    <div class="tile"><span class="v num">2025-07-23</span><span class="k">Pinnacle 공개 API 종료일. 무료 샤프 라인 확보 경로가 사라짐</span><span class="s">pinnacleapi docs</span></div>
+  </div>
+</section>
+
+<!-- 01 -->
+<section id="review">
+  <div class="sh"><span class="code">01</span><h2>기존 두 보고서 재검토</h2></div>
+  <p class="lead">두 보고서의 검증 위생(데이터 누수 방지, walk-forward, calibration 우선)은 업계 기준으로도 정확합니다. 문제는 <b>무엇을 이기려 하는지</b>가 흐릿하다는 점입니다. 시장을 "나중에 비교할 기준선"으로 다루고 있어, 실제로 넘어야 할 상대가 모델 설계에 반영되어 있지 않습니다.</p>
+  <div class="tbl wide">
+    <table>
+      <thead><tr><th>항목</th><th>기존 보고서</th><th>판단</th><th>이번 제안</th></tr></thead>
+      <tbody>
+        <tr><td class="k">검증 설계</td><td>시즌 단위 walk-forward, 잠금 테스트셋, 누수 체크리스트</td><td><span class="chip keep">유지</span></td><td>그대로 채택. 여기에 bitemporal(사건 시각 / 인지 시각) 저장을 추가해 누수를 구조적으로 차단</td></tr>
+        <tr><td class="k">평가지표</td><td>Log Loss·Brier·ECE 우선, ROI는 후행</td><td><span class="chip keep">유지</span></td><td>주 지표를 "<b>no-vig closing 확률 대비 Log Loss 차이</b>"로 명확히 정의. 절대값이 아니라 시장 대비 증분만 의미가 있음</td></tr>
+        <tr><td class="k">과제 분리</td><td>승패 / 점수차 / 총점 별도 모델</td><td><span class="chip fix">보완</span></td><td>점수차·총점의 평균과 분산을 함께 추정하는 하나의 Game Engine에서 모든 파생 확률을 일관되게 산출 (승패·핸디캡·O/U 간 모순 방지)</td></tr>
+        <tr><td class="k">핵심 모델</td><td>Elo + Logistic → XGBoost/LightGBM</td><td><span class="chip chg">변경</span></td><td>Elo·GBM은 비교용 기준선으로만 사용. 본 엔진은 <b>시장 확률 + 선수 단위 모델 잔차</b> 결합 구조</td></tr>
+        <tr><td class="k">선수 영향</td><td>RAPM은 2단계 이후 추가</td><td><span class="chip chg">변경</span></td><td>1단계부터 "예상 출전시간 × 선수 영향력"으로 팀 전력을 조립. NBA 가격 변동의 대부분이 결장·복귀에서 나옴</td></tr>
+        <tr><td class="k">배당 데이터</td><td>2단계, 확보 시 검증 계층</td><td><span class="chip chg">변경</span></td><td><b>0주차부터 수집.</b> 시간이 지나면 다시 만들 수 없는 자산</td></tr>
+        <tr><td class="k">실거래 대상</td><td>명시 없음 (국내 토토 종목 확장 언급)</td><td><span class="chip chg">변경</span></td><td>프로토의 마진 구조를 먼저 실측하고, 실거래 가설을 stale price 하나로 좁힘</td></tr>
+        <tr><td class="k">법률</td><td>국민체육진흥법 §26 검토 필요</td><td><span class="chip keep">유지</span></td><td>동의. 해외 베팅 사이트는 국내 거주자 이용 자체가 위법 소지 → 해외 시장은 <b>가격 신호로만</b> 사용</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- 02 -->
+<section id="literature">
+  <div class="sh"><span class="code">02</span><h2>추가 선행연구: 시장을 이긴 사례는 어떻게 이겼나</h2></div>
+  <p class="lead">기존 보고서는 "예측을 잘하는 법"을 주로 다뤘습니다. 실제로 수익 검증까지 간 연구들은 공통적으로 <b>더 정확한 모델이 아니라 시장과 다른 실수를 하는 모델</b>, 또는 <b>시장 내부의 가격 불일치</b>를 이용했습니다.</p>
+  <div class="tbl wide">
+    <table>
+      <thead><tr><th>연구</th><th>핵심 발견</th><th>우리에게 주는 시사점</th></tr></thead>
+      <tbody>
+        <tr><td><b>Hubáček, Šourek, Železný (2019)</b><br><span class="mono" style="font-size:12px;color:var(--ink-3)">Int. J. Forecasting 35(2)</span></td><td>NBA 2007–2014 시즌 데이터로 ML 예측 시스템을 만들어 누적 양의 수익을 보고. 북메이커 가격과의 상관을 낮추는 방향이 핵심.</td><td>NBA에서도 수익 검증 사례가 있음. 단, 정확도 경쟁이 아니라 <b>시장과의 decorrelation</b>이 열쇠.</td></tr>
+        <tr><td><b>Hubáček &amp; Šír (2023)</b><br><span class="mono" style="font-size:12px;color:var(--ink-3)">IJF 39(2) · "Beating the market with a bad predictive model"</span></td><td>학습 목적함수에 시장과의 상관 패널티를 넣으면, 정확도가 낮은 모델로도 마켓메이커의 미세한 편향을 이용할 수 있음.</td><td>Loss = Log Loss + λ·corr(모델, 시장). λ를 하이퍼파라미터로 walk-forward 튜닝.</td></tr>
+        <tr><td><b>Kaunitz, Zhong, Kreiner (2017)</b><br><span class="mono" style="font-size:12px;color:var(--ink-3)">arXiv 1710.02824</span></td><td>예측 모델 없이, 여러 북메이커 평균 확률을 "진짜 확률"로 보고 그보다 후한 배당만 골라 실거래 수익. 이후 계정 한도 제한을 당함.</td><td><b>프로토 stale price 전략의 직접 근거.</b> 글로벌 컨센서스를 진짜 확률로 두고 프로토 배당과 비교.</td></tr>
+        <tr><td><b>Uhrín et al. (2021)</b><br><span class="mono" style="font-size:12px;color:var(--ink-3)">IMA J. Management Mathematics</span></td><td>경마·농구·축구 실험에서 적응형 fractional Kelly가 가장 견고한 자금 배분 방식.</td><td>Full Kelly 금지. ¼ Kelly + 경기당·일일 노출 상한을 기본값으로.</td></tr>
+        <tr><td><b>Walsh &amp; Joshi (2024, 2025 정정)</b></td><td>정정 후 calibration 기준 선택 모델의 평균 ROI도 −9.77%.</td><td>Calibration은 필요조건일 뿐, 수익을 만들지 않음. (기존 보고서 결론과 동일)</td></tr>
+        <tr><td><b>DARKO</b> (Medvedovsky)<br><span class="mono" style="font-size:12px;color:var(--ink-3)">Brill et al. 2023, Wharton 인용</span></td><td>베이지안 추론 + ML로 선수 능력을 경기 단위로 갱신하는 예측형 지표. 공개 지표 중 예측력이 가장 높다는 평가.</td><td>선수 영향력은 정적 RAPM보다 <b>시간 갱신형(Kalman/베이지안) 추정</b>이 맞음.</td></tr>
+        <tr><td><b>Montrucchio et al. (2026)</b><br><span class="mono" style="font-size:12px;color:var(--ink-3)">Information 17(1)</span></td><td>시장+비시장 결합은 moneyline에서 유용할 수 있으나 spread·total은 가격 효율이 높아 우위 제한적.</td><td>메인 spread/total에서 정면 승부는 기대치를 낮게 잡음.</td></tr>
+        <tr><td><b>Polymarket NBA 연구 (2026)</b><br><span class="mono" style="font-size:12px;color:var(--ink-3)">arXiv 2605.00864</span></td><td>경기 중 실행 가능한 가격 불일치는 7건뿐, 지속시간 중앙값 3.6초.</td><td>인플레이 차익은 개인 개발 규모로는 불가. <b>프리게임 집중</b>이 맞음.</td></tr>
+        <tr><td><b>Whelan</b> (경제학자, CLV 분석)</td><td>NBA moneyline은 favorite-longshot bias가 없는 효율적 시장. CLV가 장기 수익을 보장하지는 않음.</td><td>CLV는 "필요한 선행지표"로 쓰되 단독 성공 선언 근거로 쓰지 않음.</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="note teal"><b class="t">해석</b><p>연구 흐름을 종합하면, 개인 규모의 퀀트가 효율적 시장에서 수익을 낼 수 있었던 경로는 세 가지입니다. ① 시장과 다른 오류 구조를 가진 모델, ② 시장들 사이의 가격 지연·불일치, ③ 시장보다 빠른 정보. 셋 다 "더 큰 모델"과는 무관합니다.</p></div>
+</section>
+
+<!-- 03 -->
+<section id="edge">
+  <div class="sh"><span class="code">03</span><h2>엣지는 어디서 오는가</h2></div>
+  <p class="lead">엣지 후보를 기대 크기와 1인 개발 규모에서의 실현 가능성으로 평가했습니다. 막대는 정성 평가(5점 척도)입니다.</p>
+  <div class="edges">
+    <div class="edge">
+      <div class="name">정보 속도<small>INFORMATION LATENCY</small></div>
+      <p class="desc">부상·결장·로테이션 뉴스가 가격에 반영되기 전의 구간. 2025-26 시즌부터 NBA는 경기 당일 11:00–13:00(현지) 부상 리포트 재제출을 의무화했고, 리포트가 갱신되는 시각 자체가 이벤트가 됨. LLM으로 뉴스를 구조화된 이벤트(선수·상태·시각)로 변환하는 지점이 실제 가치.</p>
+      <div class="rate">기대 크기<div class="bar"><i style="width:90%"></i></div>실현 가능성<div class="bar"><i style="width:70%"></i></div></div>
+    </div>
+    <div class="edge">
+      <div class="name">시장 선택<small>VENUE / MARKET</small></div>
+      <p class="desc">같은 경기라도 시장마다 효율이 다름. 샤프 시장 컨센서스와 느리게 움직이는 가격(프로토 등) 사이의 차이, 오프닝 라인, 파생 시장(1쿼터·팀 토탈)이 대상.</p>
+      <div class="rate">기대 크기<div class="bar"><i style="width:80%"></i></div>실현 가능성<div class="bar"><i style="width:60%"></i></div></div>
+    </div>
+    <div class="edge">
+      <div class="name">선수 단위 모델<small>PLAYER-LEVEL</small></div>
+      <p class="desc">예상 출전시간 × 선수 영향력으로 라인업별 팀 전력을 조립. 시장 대비 우위는 "핵심 선수 출전 여부가 불확실한 경기"에 집중됨.</p>
+      <div class="rate">기대 크기<div class="bar"><i style="width:60%"></i></div>실현 가능성<div class="bar"><i style="width:75%"></i></div></div>
+    </div>
+    <div class="edge">
+      <div class="name">알고리즘 고도화<small>MODEL CLASS</small></div>
+      <p class="desc">GBM → RNN/CNN·슛차트 임베딩. 메인 라인 기준 증분이 가장 작고 과적합 위험이 가장 큼.</p>
+      <div class="rate">기대 크기<div class="bar"><i style="width:25%"></i></div>실현 가능성<div class="bar"><i style="width:55%"></i></div></div>
+    </div>
+  </div>
+
+  <h3>국내 시장 현실: 프로토의 마진 구조</h3>
+  <div class="prose">
+    <p>국민체육진흥법 시행령 제33조는 고정배당률식 투표권의 환급금을 사업연도 발매총액의 50~70% 범위로 정합니다. 연간 평균으로 보면 구매액의 30~50%가 구조적 비용이라는 뜻입니다. 해외 샤프 시장의 메인 라인 마진이 수 % 수준인 것과 비교하면, <b>모델 정확도만으로 이 비용을 넘는 전략은 성립하지 않습니다.</b> 또한 다경기 조합 구매는 경기마다 마진이 곱해집니다.</p>
+    <p>다만 연간 평균 환급률과 개별 NBA 단일 경기 배당의 내재 마진은 다릅니다. 따라서 첫 번째 실측 과제는 다음과 같습니다.</p>
+  </div>
+  <code class="formula">프로토 내재 마진(경기별)  m = Σ (1 / odds_i) − 1
+글로벌 공정확률            p* = no-vig 컨센서스 확률 (샤프 시장 평균)
+기대값                      EV = p* × odds_proto − 1
+신호 조건                   EV &gt; 0  AND  |Δt(글로벌 라인 이동 − 프로토 배당 갱신)| 존재</code>
+  <div class="note"><b class="t">가설 · 검증 필요</b><p>프로토 배당은 운영사가 발표 후 상대적으로 덜 자주 조정합니다. 부상 뉴스로 글로벌 라인이 크게 움직였는데 프로토 배당이 그대로인 순간에만 EV&gt;0 구간이 생길 수 있습니다. 이 가설은 4~6주 동안 프로토 배당과 글로벌 라인을 함께 기록하면 데이터로 판정할 수 있습니다. 판정 결과 빈도나 크기가 의미 없으면 실거래 트랙은 접고 정보·B2B 사업에 집중합니다.</p></div>
+</section>
+
+<!-- 04 -->
+<section id="architecture">
+  <div class="sh"><span class="code">04</span><h2>권장 아키텍처: Market-Anchored Engine</h2></div>
+  <p class="lead">6개 레이어입니다. 3·4번이 핵심이며, 기존 보고서의 Elo·GBM은 레이어 3 내부의 비교 기준선으로 들어갑니다.</p>
+  <div class="arch">
+    <div class="layer">
+      <div class="lno">L1</div>
+      <div class="lbody">
+        <h3>Time-Machine 데이터 레이크</h3>
+        <p>모든 레코드에 <code>event_time</code>(사건 발생)과 <code>known_time</code>(우리가 알게 된 시각)을 함께 저장하는 bitemporal 구조. 백테스트는 항상 <code>known_time ≤ 예측시각</code> 조건으로만 조회합니다. 누수 체크리스트를 사람이 지키는 대신 쿼리 레벨에서 강제합니다. 저장은 Parquet + DuckDB로 시작하고, 서비스 단계에서 PostgreSQL로 이전.</p>
+      </div>
+    </div>
+    <div class="layer">
+      <div class="lno">L2</div>
+      <div class="lbody">
+        <h3>Player Engine</h3>
+        <p>(a) <b>Minutes model</b>: 최근 출전, 부상 상태, 백투백, 점수차 예상(가비지타임)으로 선수별 예상 출전시간 분포 추정. (b) <b>Impact model</b>: box-score prior를 둔 Bayesian RAPM을 Kalman 방식으로 매 경기 갱신(DARKO 계열 접근). 표본이 적은 선수는 prior 쪽으로 자동 수축.</p>
+        <code class="formula">팀 순레이팅(라인업 L) = Σ_p  E[min_p | L] / 48 × (O_p + D_p) × 5</code>
+      </div>
+    </div>
+    <div class="layer">
+      <div class="lno">L3</div>
+      <div class="lbody">
+        <h3>Game Engine</h3>
+        <p>홈 점수차 평균 μ와 총점 평균 τ, 그리고 경기별 분산 σ를 함께 추정(heteroscedastic). 승패·핸디캡·O/U 확률은 모두 이 분포 하나에서 계산해 서로 모순되지 않게 합니다. 분포 꼬리는 경험적 잔차로 보정하고, 출전 불확실성이 있는 경기는 라인업 시나리오별 분포를 가중 혼합(Monte Carlo)합니다.</p>
+        <code class="formula">margin ~ Normal(μ, σ²)   →   P(home win) = Φ(μ/σ),  P(cover −s) = Φ((μ − s)/σ)
+기준선 비교: Elo, Logistic, LightGBM (동일 fold, 동일 feature 시점)</code>
+      </div>
+    </div>
+    <div class="layer core">
+      <div class="lno">L4</div>
+      <div class="lbody">
+        <h3>Market Blend (핵심)</h3>
+        <p>시장 no-vig 확률을 출발점으로, 모델 신호와 "시장 이후 도착한 뉴스" 특징을 logit 공간에서 결합합니다. 계수는 walk-forward로만 추정하며, 학습 손실에는 시장과의 상관 패널티를 둡니다(Hubáček &amp; Šír). 결과적으로 모델은 "시장이 이미 아는 것"을 다시 배우지 않고 차이만 학습합니다.</p>
+        <code class="formula">logit(p_final) = α·logit(p_mkt) + β·logit(p_model) + γᵀ·x_news
+Loss = LogLoss(y, p_final) + λ · corr(p_model − p_mkt, p_mkt)</code>
+      </div>
+    </div>
+    <div class="layer">
+      <div class="lno">L5</div>
+      <div class="lbody">
+        <h3>Decision &amp; Sizing</h3>
+        <p>EV가 (시장 마진 + 모델 불확실성 버퍼)를 넘을 때만 신호. 사이징은 ¼ Kelly, 경기당 자금의 1~2%, 일일 노출 상한. 신호 발생 시각의 가격과 이후 마감 가격을 모두 기록해 CLV를 자동 계산합니다.</p>
+      </div>
+    </div>
+    <div class="layer">
+      <div class="lno">L6</div>
+      <div class="lbody">
+        <h3>Monitoring</h3>
+        <p>주간 calibration drift, 시장 대비 Log Loss, 누적 CLV, 최대 낙폭(MDD), 신호 빈도. 임계치를 벗어나면 신호를 자동 중단합니다. 모든 예측은 경기 전에 해시와 함께 고정 저장되어 사후 수정이 불가능합니다(이후 제품의 신뢰 자산).</p>
+      </div>
+    </div>
+  </div>
+
+  <h3>기술 스택</h3>
+  <div class="tbl">
+    <table>
+      <thead><tr><th>영역</th><th>선택</th><th>이유</th></tr></thead>
+      <tbody>
+        <tr><td class="k">저장·분석</td><td>Parquet + DuckDB, Polars</td><td>1인 개발에서 서버 없이 수천만 행 처리. bitemporal 조회가 SQL 한 줄</td></tr>
+        <tr><td class="k">모델</td><td>LightGBM, scikit-learn, NumPyro/PyMC</td><td>기준선은 GBM, 선수 모델은 베이지안 계층 모델</td></tr>
+        <tr><td class="k">수집</td><td>Python 수집기 + cron(초기) → Prefect</td><td>배당·부상 스냅샷은 5~15분 간격 필요</td></tr>
+        <tr><td class="k">뉴스 구조화</td><td>LLM 추출 (선수, 상태, 출처, 시각)</td><td>예측 자체가 아니라 비정형 뉴스 → 정형 이벤트 변환에만 사용</td></tr>
+        <tr><td class="k">실험 관리</td><td>MLflow</td><td>모든 실험 기록. 다중 검정으로 인한 선택 편향 추적</td></tr>
+        <tr><td class="k">제품(후순위)</td><td>FastAPI + Next.js</td><td>게이트 통과 후에만 착수</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- 05 -->
+<section id="data">
+  <div class="sh"><span class="code">05</span><h2>데이터 확보 전략</h2></div>
+  <div class="tbl wide">
+    <table>
+      <thead><tr><th>데이터</th><th>소스</th><th>용도</th><th>주의</th></tr></thead>
+      <tbody>
+        <tr><td class="k">경기·선수·PBP</td><td>nba_api (stats.nba.com)</td><td>L2·L3 학습, RAPM용 라인업 구간</td><td>비공식 클라이언트. 클라우드 IP 차단 사례. 원본 응답 보관 필수</td></tr>
+        <tr><td class="k">부상 리포트</td><td>NBA 공식 Injury Report</td><td>Minutes model, 뉴스 이벤트</td><td>과거 스냅샷 부족. <b>지금부터</b> 15분 간격으로 known_time과 함께 저장</td></tr>
+        <tr><td class="k">글로벌 배당</td><td>The Odds API 등 집계형 API</td><td>no-vig 컨센서스, CLV</td><td>과거 스냅샷은 메인 마켓 2020년 중반부터, 유료. Pinnacle 공개 API는 2025-07 종료</td></tr>
+        <tr><td class="k">프로토 배당</td><td>베트맨 공개 배당</td><td>stale price 가설 검증</td><td>자동 수집 전 약관 검토. 수동·저빈도 수집으로 시작</td></tr>
+        <tr><td class="k">예측시장</td><td>Kalshi·Polymarket 공개 호가</td><td>보조 가격 신호</td><td>국내 이용 대상 아님. 참고 신호로만</td></tr>
+        <tr><td class="k">일정·이동</td><td>공개 일정 + 구장 좌표</td><td>휴식·백투백·이동거리</td><td>시간대 통일</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="note"><b class="t">왜 배당을 0주차에 수집하나</b><p>모델은 나중에 언제든 다시 학습할 수 있지만, "그 시각에 그 가격이었다"는 기록은 지나가면 다시 만들 수 없습니다. 2026-27 정규시즌은 2027년 4월 중순에 끝납니다. 지금 수집을 시작하지 않으면 이번 시즌 실시간 검증 기회 전체를 잃습니다.</p></div>
+</section>
+
+<!-- 06 -->
+<section id="validation">
+  <div class="sh"><span class="code">06</span><h2>검증 체계와 의사결정 게이트</h2></div>
+  <p class="lead">ROI는 표본이 너무 늦게 쌓입니다. 아래 표는 -110 배당에서 각 적중률을 95% 신뢰로 손익분기(52.38%)와 구분하는 데 필요한 베팅 수입니다. 정규시즌은 1,230경기이고 필터를 거친 신호는 시즌당 수백 건 수준이므로, ROI만으로는 수 시즌이 걸립니다.</p>
+  <div class="tbl">
+    <table class="num">
+      <thead><tr><th>실제 적중률</th><th>기대 ROI</th><th>필요 베팅 수</th><th>현실성</th></tr></thead>
+      <tbody>
+        <tr><td>53%</td><td>+1.2%</td><td>≈ 24,971</td><td>증명 불가</td></tr>
+        <tr><td>54%</td><td>+3.1%</td><td>≈ 3,640</td><td>수 시즌</td></tr>
+        <tr><td>55%</td><td>+5.0%</td><td>≈ 1,386</td><td>2~4 시즌</td></tr>
+        <tr><td>56%</td><td>+6.9%</td><td>≈ 723</td><td>1~2 시즌 (메인 라인에서 비현실적 적중률)</td></tr>
+      </tbody>
+      <caption>n = 1.96² · p(1−p) / (p − 0.5238)². 양측 95%, 독립 베팅 가정.</caption>
+    </table>
+  </div>
+  <p class="prose">그래서 게이트는 <b>시장 대비 확률 품질(Log Loss)</b>과 <b>CLV</b>를 중심으로 둡니다. 두 지표는 결과의 운이 아니라 가격 대비 판단을 측정하므로 훨씬 적은 표본으로 수렴합니다.</p>
+  <div class="gates">
+    <div class="gate"><span class="gid">G0</span><h3>데이터 무결성</h3><p>known_time 기반 재현 테스트, 시즌별 경기 수 대조, ID 매핑.</p><div class="pass"><b>PASS</b> 동일 시점 재실행 시 feature 100% 일치</div></div>
+    <div class="gate"><span class="gid">G1</span><h3>모델 기준선</h3><p>Player+Game Engine이 Elo·Logistic·LightGBM보다 나은지.</p><div class="pass"><b>PASS</b> 3개 이상 시즌 fold에서 Log Loss 일관 개선</div></div>
+    <div class="gate"><span class="gid">G2</span><h3>시장 증분</h3><p>Market Blend가 no-vig closing 확률 자체보다 나은지.</p><div class="pass"><b>PASS</b> Δ Log Loss &lt; 0, bootstrap CI가 0을 넘지 않음</div></div>
+    <div class="gate"><span class="gid">G3</span><h3>실시간 페이퍼</h3><p>사전 고정된 신호로 8~12주 실시간 기록.</p><div class="pass"><b>PASS</b> 500건 이상, 평균 CLV &gt; 0 유의</div></div>
+    <div class="gate"><span class="gid">G4</span><h3>프로토 판정</h3><p>stale price 빈도·크기·지속시간 실측.</p><div class="pass"><b>PASS</b> 프로토 마진 차감 후 EV&gt;0 신호가 시즌 내 의미 있는 빈도</div></div>
+    <div class="gate"><span class="gid">G5</span><h3>제품화</h3><p>법률 의견서, 트랙레코드 공개 기준, 데이터 라이선스.</p><div class="pass"><b>PASS</b> 변호사 검토 완료 + G2·G3 통과</div></div>
+  </div>
+</section>
+
+<!-- 07 -->
+<section id="roadmap">
+  <div class="sh"><span class="code">07</span><h2>실행 로드맵 (20주, 2026-27 시즌 동기화)</h2></div>
+  <p class="lead">시즌 중에 실시간 검증을 끝내는 것이 목표입니다. 오프시즌(2027년 5~9월)은 평가·법률 검토·제품 결정에 씁니다.</p>
+  <div class="gantt" role="img" aria-label="20주 로드맵 간트 차트">
+    <div class="ginner">
+      <div class="ghead first">작업</div>
+      <div class="ghead">W1</div><div class="ghead"></div><div class="ghead"></div><div class="ghead">W4</div><div class="ghead"></div><div class="ghead"></div><div class="ghead"></div><div class="ghead">W8</div><div class="ghead"></div><div class="ghead"></div><div class="ghead"></div><div class="ghead">W12</div><div class="ghead"></div><div class="ghead"></div><div class="ghead"></div><div class="ghead">W16</div><div class="ghead"></div><div class="ghead"></div><div class="ghead"></div><div class="ghead">W20</div>
+
+      <div class="grow-label">P0 · 수집기 가동<small>배당·부상·프로토 스냅샷</small></div>
+      <div class="gcell" style="grid-column:2 / span 20"><span class="gbar sig" style="left:0;width:10%"></span><span class="gbar soft" style="left:10%;width:90%"></span></div>
+
+      <div class="grow-label">P1 · 데이터 레이크·기준선<small>10시즌 적재, Elo·Logistic·LGBM, G0</small></div>
+      <div class="gcell" style="grid-column:2 / span 20"><span class="gbar" style="left:5%;width:20%"></span></div>
+
+      <div class="grow-label">P2 · Player Engine<small>Minutes + Bayesian RAPM, G1</small></div>
+      <div class="gcell" style="grid-column:2 / span 20"><span class="gbar" style="left:20%;width:30%"></span></div>
+
+      <div class="grow-label">P3 · Game Engine + Market Blend<small>분포 모델, decorrelation, G2</small></div>
+      <div class="gcell" style="grid-column:2 / span 20"><span class="gbar" style="left:40%;width:25%"></span></div>
+
+      <div class="grow-label">P4 · 프로토 stale price 분석<small>G4</small></div>
+      <div class="gcell" style="grid-column:2 / span 20"><span class="gbar" style="left:25%;width:25%"></span></div>
+
+      <div class="grow-label">P5 · 실시간 페이퍼 트레이딩<small>사전 고정 신호, CLV, G3</small></div>
+      <div class="gcell" style="grid-column:2 / span 20"><span class="gbar sig" style="left:60%;width:40%"></span></div>
+    </div>
+  </div>
+  <div class="tbl">
+    <table>
+      <thead><tr><th>기간</th><th>산출물</th></tr></thead>
+      <tbody>
+        <tr><td class="k">1~2주</td><td>배당·부상 리포트·프로토 수집기 운영 시작. 수집 누락률 모니터.</td></tr>
+        <tr><td class="k">~5주</td><td>bitemporal 데이터 레이크, 기준선 3종 walk-forward 성적표.</td></tr>
+        <tr><td class="k">~10주</td><td>Player Engine. 결장 경기 부분집합에서 기준선 대비 개선 리포트.</td></tr>
+        <tr><td class="k">~10주</td><td>프로토 마진·stale price 실측 리포트 → 실거래 트랙 유지 여부 결정.</td></tr>
+        <tr><td class="k">~13주</td><td>Market Blend 학습, 시장 대비 Log Loss 판정.</td></tr>
+        <tr><td class="k">13~20주</td><td>실시간 페이퍼 트레이딩(시즌 종료 2027년 4월까지), 주간 CLV 리포트.</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- 08 -->
+<section id="risk">
+  <div class="sh"><span class="code">08</span><h2>주요 리스크</h2></div>
+  <div class="tbl wide">
+    <table>
+      <thead><tr><th>리스크</th><th>내용</th><th>대응</th></tr></thead>
+      <tbody>
+        <tr><td class="k">시장 효율성</td><td>메인 라인 closing price는 이기기 매우 어려움</td><td>시장을 prior로 사용, 증분만 학습. 결과가 0이면 그 자체로 정보 사업의 신뢰 근거</td></tr>
+        <tr><td class="k">법률</td><td>국민체육진흥법 §26: 유사행위·정보 제공·중개 금지. 해외 사이트 이용 위법 소지</td><td>실거래는 합법 시장(프로토)으로 한정. 정보 서비스는 출시 전 전문 변호사 의견서</td></tr>
+        <tr><td class="k">경기 무결성</td><td>2025년 10월 NBA 선수·코치 도박 관련 체포 이후 리그가 부상 보고·prop 규정을 강화 중</td><td>선수 prop 중심 전략은 규제 변화 리스크가 커서 후순위</td></tr>
+        <tr><td class="k">데이터 공급</td><td>비공식 API 차단, 유료 API 가격·약관 변경</td><td>공급자 추상화 레이어, 원본 보관, 대체 소스 1개 이상</td></tr>
+        <tr><td class="k">다중 검정</td><td>수십 개 실험 중 최고만 고르면 우연한 성과</td><td>MLflow로 전체 실험 수 기록, 잠금 홀드아웃, 사전 등록된 페이퍼 신호</td></tr>
+        <tr><td class="k">프로토 마진</td><td>stale price가 있어도 마진을 넘지 못할 수 있음</td><td>G4에서 조기 판정. 실패 시 실거래 트랙 종료</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- 09 -->
+<section id="decisions">
+  <div class="sh"><span class="code">09</span><h2>의사결정 요청</h2></div>
+  <div class="decide">
+    <div class="dq"><span class="n">D1</span><div><h3>최종 목표의 우선순위</h3><p>(a) 프로토 실거래 수익, (b) 검증된 예측 정보 서비스, (c) B2B 모델·데이터 라이선스. <span class="rec">권고: b·c를 주목표로, a는 G4 결과에 따라 결정하는 옵션으로.</span></p></div></div>
+    <div class="dq"><span class="n">D2</span><div><h3>배당 데이터 예산</h3><p>집계형 배당 API의 실시간 + 과거 스냅샷 구독. <span class="rec">권고: 이번 주 승인. 초기 월 수십 달러 수준에서 시작하고 G2 결과로 증액 판단.</span></p></div></div>
+    <div class="dq"><span class="n">D3</span><div><h3>법률 자문 시점</h3><p>서비스 기능 정의 전 1회, 출시 전 1회. <span class="rec">권고: P4 리포트(약 10주차) 직후 1차 자문.</span></p></div></div>
+    <div class="dq"><span class="n">D4</span><div><h3>개발 투입 시간</h3><p>20주 로드맵은 주 20시간 이상 투입을 가정합니다. <span class="rec">부족하면 P4(프로토)보다 P2(Player Engine)를 먼저 줄입니다. 수집기는 줄이지 않습니다.</span></p></div></div>
+  </div>
+</section>
+
+<!-- refs -->
+<section id="refs" class="refs">
+  <div class="sh"><span class="code">REF</span><h2>참고 자료</h2></div>
+  <ol>
+    <li>Hubáček, Šourek, Železný (2019). Exploiting sports-betting market using machine learning. <i>Int. J. Forecasting</i> 35(2), 783–796. <a href="https://ideas.repec.org/a/eee/intfor/v35y2019i2p783-796.html">IDEAS</a></li>
+    <li>Hubáček &amp; Šír (2023). Beating the market with a bad predictive model. <i>Int. J. Forecasting</i> 39(2), 691–719. <a href="https://arxiv.org/abs/2010.12508">arXiv</a></li>
+    <li>Kaunitz, Zhong, Kreiner (2017). Beating the bookies with their own numbers. <a href="https://arxiv.org/abs/1710.02824">arXiv</a> · <a href="https://www.technologyreview.com/2017/10/19/67760/the-secret-betting-strategy-that-beats-online-bookmakers/">MIT Technology Review</a></li>
+    <li>Uhrín, Šourek, Hubáček, Železný (2021). Optimal sports betting strategies in practice: an experimental review. <a href="https://arxiv.org/abs/2107.08827">arXiv</a></li>
+    <li>Walsh &amp; Joshi (2024) 및 2025 정정문. <a href="https://www.sciencedirect.com/science/article/pii/S266682702400015X">ML with Applications</a> · <a href="https://researchportal.bath.ac.uk/en/publications/corrigendum-to-machine-learning-for-sports-betting-should-model-s/">Corrigendum</a></li>
+    <li>Montrucchio, Barbierato, Gatti (2026). Uncertainty-Aware ML for NBA Forecasting. <a href="https://www.mdpi.com/2078-2489/17/1/56">Information 17(1)</a></li>
+    <li>Polymarket NBA 시장 효율성 연구 (2026). <a href="https://arxiv.org/html/2605.00864v1">arXiv 2605.00864</a></li>
+    <li>Brill et al. (2023), DARKO 인용. <a href="https://wsb.wharton.upenn.edu/wp-content/uploads/2023/12/Brill_2023_Q.pdf">Wharton</a> · <a href="https://medium.com/draftkings-engineering/kalman-filters-for-nba-player-ratings-d3bb9365221b">DraftKings Engineering: Kalman Filters for NBA Player Ratings</a></li>
+    <li>Karl Whelan, The Truth about Closing Line Value. <a href="https://www.karlwhelan.com/?p=2595">karlwhelan.com</a></li>
+    <li>국민체육진흥법 시행령 제33조(환급금). <a href="https://www.law.go.kr/LSW/lsInfoP.do?lsId=002845&amp;ancYnChk=0">국가법령정보센터</a></li>
+    <li>NBA Injury Report 2025-26 및 보고 규정 변경. <a href="https://official.nba.com/nba-injury-report-2025-26/">official.nba.com</a> · <a href="https://www.thescore.com/nba/news/3432280">theScore (AP)</a></li>
+    <li>Pinnacle API 공개 접근 종료 (2025-07-23). <a href="https://github.com/pinnacleapi/pinnacleapi-documentation">pinnacleapi-documentation</a></li>
+    <li>The Odds API 과거 배당 데이터. <a href="https://the-odds-api.com/historical-odds-data/">the-odds-api.com</a></li>
+    <li>기존 내부 보고서: NBA Quant Research &amp; Application Report, NBA Sports Quant Platform Feasibility Report (2026-12-02).</li>
+  </ol>
+</section>
+
+<footer>본 문서는 공개 논문·법령·공급자 문서를 바탕으로 한 전략 제안이며, 자체 데이터로 학습·백테스트한 결과가 아닙니다. 수익을 보장하지 않으며 법률 의견서가 아닙니다. 프로토 경기별 내재 마진, stale price 빈도는 실측 전 가설입니다.</footer>
+</div>
