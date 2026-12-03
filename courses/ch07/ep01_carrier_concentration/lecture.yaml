@@ -71,7 +71,7 @@ scenes:
           a: "pn junction의 built-in potential = 양쪽 Fermi level 차 (10장)\nMOSFET threshold = 표면 전자 수가 doping과 같아지는 순간 (13장)"
         - at: 3
           q: "실무·면접에서도 나와?"
-          a: "\"온도가 오르면 누설 전류가 왜 급증하나?\"\n→ 답은 오늘 배울 n_i의 지수적 온도 의존성"
+          a: "\"온도가 오르면 누설 전류가 왜 급증하나?\"\n→ 답은 오늘 배울 nᵢ의 지수적 온도 의존성"
       chain: ["7장 carrier 수", "8장 전류", "9장 비평형", "10–11장 pn junction", "13–14장 MOSFET"]
       at_chain: 4
     narration:

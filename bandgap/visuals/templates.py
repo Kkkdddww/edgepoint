@@ -143,24 +143,28 @@ class WhyItMatters(NarratedScene):
         hdr = self.header(a.get("header", "왜 중요한가"), a.get("kicker", "WHY IT MATTERS"))
         self.add(hdr)
         rows = []
+        CHIP_L, CHIP_W, CARD_L, CARD_W = -6.5, 4.0, -2.0, 8.6   # fixed two-column layout
         for r in a["rows"]:
-            chip_t = ko(r["q"], 22, THEME["dim"])
-            chip = VGroup(RoundedRectangle(width=chip_t.width + 0.5, height=chip_t.height + 0.35,
+            chip_t = ko(r["q"], 20, THEME["dim"])
+            if chip_t.width > CHIP_W - 0.4:
+                chip_t.scale_to_fit_width(CHIP_W - 0.4)
+            chip = VGroup(RoundedRectangle(width=chip_t.width + 0.4, height=chip_t.height + 0.3,
                                            corner_radius=0.12, fill_color="#1C212B", fill_opacity=1,
                                            stroke_width=0), chip_t)
-            card_t = ko(r["a"], 24, line_spacing=0.9)
-            if card_t.width > 8.2:
-                card_t.scale_to_fit_width(8.2)
-            card = VGroup(RoundedRectangle(width=card_t.width + 0.6, height=card_t.height + 0.45,
-                                           corner_radius=0.15, fill_color="#171C25", fill_opacity=1,
-                                           stroke_color=THEME["accent"], stroke_width=1.2), card_t)
+            card_t = ko(r["a"], 23, line_spacing=0.9)
+            if card_t.width > CARD_W - 0.6:
+                card_t.scale_to_fit_width(CARD_W - 0.6)
+            box = RoundedRectangle(width=CARD_W, height=card_t.height + 0.45, corner_radius=0.15,
+                                   fill_color="#171C25", fill_opacity=1,
+                                   stroke_color=THEME["accent"], stroke_width=1.2)
+            card_t.move_to(box).align_to(box, LEFT).shift(RIGHT * 0.3)
+            card = VGroup(box, card_t)
             rows.append((r.get("at", 0), chip, card))
-        col_chips = VGroup(*[c for _, c, _ in rows])
-        col_cards = VGroup(*[c for _, _, c in rows]).arrange(DOWN, buff=0.35, aligned_edge=LEFT)
-        col_cards.to_edge(RIGHT, buff=0.6).shift(DOWN * 0.15)
+        col_cards = VGroup(*[c for _, _, c in rows]).arrange(DOWN, buff=0.35)
+        col_cards.move_to([CARD_L + CARD_W / 2, -0.15, 0])
         for _, chip, card in rows:
-            chip.next_to(card, LEFT, buff=0.5)
-            chip.to_edge(LEFT, buff=0.6).match_y(card)
+            chip.move_to([CHIP_L + chip.width / 2, card.get_center()[1], 0])
+        col_chips = VGroup(*[c for _, c, _ in rows])
         for at, chip, card in rows:
             self.cue(at)
             self.play(FadeIn(chip, shift=RIGHT * 0.2), FadeIn(card, shift=LEFT * 0.2), run_time=0.7)

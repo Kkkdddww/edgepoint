@@ -61,8 +61,34 @@ def load_lexicon() -> list[tuple[re.Pattern, str]]:
     out = []
     items = sorted((data.get("say") or {}).items(), key=lambda kv: -len(kv[0]))  # longest first
     for k, v in items:
-        out.append((re.compile(re.escape(k)), v))
+        out.append((re.compile(re.escape(k) + _PARTICLE_RE), v))
     return out
+
+
+_PAIRS = {"은": ("은", "는"), "는": ("은", "는"), "이": ("이", "가"), "가": ("이", "가"),
+          "을": ("을", "를"), "를": ("을", "를"), "과": ("과", "와"), "와": ("과", "와"),
+          "으로": ("으로", "로"), "로": ("으로", "로")}
+_PARTICLE_RE = r"(?:(으로|로|은|는|이|가|을|를|과|와)(?![가-힣]))?"
+
+
+def _agree(word: str, particle: str) -> str:
+    """Pick the particle form that agrees with the last syllable of `word`."""
+    ch = word[-1:]
+    if not ("가" <= ch <= "힣"):
+        return particle
+    jong = (ord(ch) - 0xAC00) % 28
+    with_b, without_b = _PAIRS[particle]
+    if particle in ("으로", "로"):
+        return without_b if jong in (0, 8) else with_b   # ㄹ받침 → 로
+    return with_b if jong else without_b
+
+
+def _apply_lexicon(say: str, lexicon) -> str:
+    """Replace English terms with spoken Korean and re-agree the following particle
+    ('Boltzmann approximation은' → '볼츠만 근사는')."""
+    for pat, rep in lexicon:
+        say = pat.sub(lambda m, rep=rep: rep + (_agree(rep, m.group(1)) if m.group(1) else ""), say)
+    return say
 
 
 def _line(raw, lexicon) -> Line:
@@ -72,8 +98,7 @@ def _line(raw, lexicon) -> Line:
         text = raw["text"]
         say = raw.get("say", text)
         pause = float(raw.get("pause", 0.0))
-    for pat, rep in lexicon:
-        say = pat.sub(rep, say)
+    say = _apply_lexicon(say, lexicon)
     return Line(text=text.strip(), say=say.strip(), pause=pause)
 
 
