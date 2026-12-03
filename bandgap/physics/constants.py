@@ -12,3 +12,20 @@ c = 2.99792458e8
 
 T300 = 300.0
 kT300 = kB_eV * T300     # 0.02585 eV
+
+
+# Si model used by checks and figures (Table 7.2 values; Varshni Eg(T), §7.4)
+def eg_si(T):
+    return 1.170 - 4.73e-4 * T**2 / (T + 636.0)
+
+
+def nc_si(T):
+    return 2.8e19 * (T / 300.0) ** 1.5
+
+
+def nv_si(T):
+    return 1.04e19 * (T / 300.0) ** 1.5
+
+
+def ni_si(T):
+    return (nc_si(T) * nv_si(T)) ** 0.5 * 2.718281828459045 ** (-eg_si(T) / (2 * kB_eV * T))

@@ -45,9 +45,9 @@ class KeyPoints(NarratedScene):
             row.arrange(RIGHT, buff=0.25)
             items.append((p.get("at", 0), row))
         col = VGroup(*[r for _, r in items]).arrange(DOWN, buff=0.5, aligned_edge=LEFT)
-        col.next_to(self.header(a["header"]), DOWN, buff=0.8).to_edge(LEFT, buff=1.2)
         if col.width > config.frame_width - 2:
             col.scale_to_fit_width(config.frame_width - 2)
+        col.next_to(self.header(a["header"]), DOWN, buff=0.8).to_edge(LEFT, buff=1.0)
         for at, row in items:
             self.cue(at)
             self.play(FadeIn(row, shift=RIGHT * 0.3), run_time=0.6)

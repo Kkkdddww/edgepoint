@@ -24,7 +24,7 @@ say:
   minority carrier: 마이너리티 캐리어
   carrier: 캐리어
   mass-action law: 매스 액션 법칙
-  charge neutrality: 전하 중성 조건
+  charge neutrality: 전하 중성
   freeze-out: 프리즈 아웃
   thermal equilibrium: 열평형
   Thermal equilibrium: 열평형
@@ -41,3 +41,35 @@ say:
   meV: 밀리 일렉트론 볼트
   eV: 일렉트론 볼트
   cm³: 세제곱센티미터
+  ionization energy: 이온화 에너지
+  ionization: 이온화
+  ionized: 이온화된
+  degeneracy factor: 디제너러시 팩터
+  spin degeneracy: 스핀 디제너러시
+  compensation: 보상
+  extrinsic region: 익스트린직 영역
+  phosphorus: 인
+  Coulomb: 쿨롱
+  entropy: 엔트로피
+  mobility: 모빌리티
+  recombination: 재결합
+  generation: 생성
+  subthreshold swing: 서브스레숄드 스윙
+  threshold voltage: 스레숄드 전압
+  source: 소스
+  drain: 드레인
+  drift: 드리프트
+  diffusion: 디퓨전
+  SiC: 실리콘 카바이드
+  GaN: 갈륨 나이트라이드
+  Si: 실리콘
+  nᵢ: 엔 아이
+  n₀: 엔 제로
+  p₀: 피 제로
+  60 meV: 60 밀리 일렉트론 볼트
+  " K": " 켈빈"
+  donor level: 도너 레벨
+  acceptor level: 억셉터 레벨
+  mass action: 매스 액션
+  n형: 엔형
+  p형: 피형

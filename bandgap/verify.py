@@ -14,7 +14,7 @@ from __future__ import annotations
 import math
 
 import numpy as np
-from scipy import integrate, special
+from scipy import integrate, optimize, special
 
 from .physics import constants as C
 from .spec import Episode
@@ -23,7 +23,7 @@ from .spec import Episode
 def _ns():
     ns = {k: getattr(C, k) for k in dir(C) if not k.startswith("_")}
     ns.update(np=np, math=math, quad=lambda f, a, b: integrate.quad(f, a, b)[0],
-              gamma=special.gamma, exp=np.exp, log=np.log, sqrt=np.sqrt, pi=np.pi,
+              gamma=special.gamma, brentq=optimize.brentq, exp=np.exp, log=np.log, sqrt=np.sqrt, pi=np.pi,
               fd_half=lambda eta: 2 / np.sqrt(np.pi) * integrate.quad(
                   lambda x: np.sqrt(x) * special.expit(eta - x), 0, np.inf)[0])
     return ns
