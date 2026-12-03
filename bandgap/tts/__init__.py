@@ -10,6 +10,7 @@ by writing synth(text, out_wav, voice_cfg) and registering it in BACKENDS.
 from __future__ import annotations
 
 import asyncio
+import os
 import subprocess
 import tempfile
 from pathlib import Path
@@ -44,7 +45,8 @@ def edge(text: str, out: Path, cfg: dict) -> None:
 
     async def run(mp3: Path):
         c = edge_tts.Communicate(text, cfg.get("voice", "ko-KR-InJoonNeural"),
-                                 rate=cfg.get("rate", "+0%"), pitch=cfg.get("pitch", "+0Hz"))
+                                 rate=cfg.get("rate", "+0%"), pitch=cfg.get("pitch", "+0Hz"),
+                                 proxy=os.environ.get("HTTPS_PROXY") or os.environ.get("https_proxy"))
         await c.save(str(mp3))
 
     with tempfile.TemporaryDirectory() as td:

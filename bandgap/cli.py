@@ -3,9 +3,10 @@
   bandgap ingest                         split textbook PDF into textbook/sections/*.md
   bandgap pages 131 133                  render PDF pages to PNG (for figures)
   bandgap verify  <episode_dir>          run physics checks only
+  bandgap notes   <episode_dir>          summary-note PDF only (output/<id>_notes.pdf)
   bandgap narrate <episode_dir>          TTS → build/audio + timings.json
   bandgap build   <episode_dir> [-q draft|final] [--tts edge|espeak|silent] [--only scene ...]
-                                         verify → narrate → render → subtitles → assemble → QA
+                                         verify → narrate → render → subtitles → assemble → QA → notes
 """
 from __future__ import annotations
 
@@ -14,7 +15,7 @@ import json
 import subprocess
 import sys
 
-from . import assemble, ingest, narrate, qa, render, spec, subtitles, verify
+from . import assemble, ingest, narrate, notes, qa, render, spec, subtitles, verify
 
 
 def _dur(p) -> float:
@@ -28,7 +29,7 @@ def main(argv=None):
     sub = ap.add_subparsers(dest="cmd", required=True)
     sub.add_parser("ingest")
     p = sub.add_parser("pages"); p.add_argument("first", type=int); p.add_argument("last", type=int)
-    for name in ("verify", "narrate", "build"):
+    for name in ("verify", "notes", "narrate", "build"):
         p = sub.add_parser(name)
         p.add_argument("episode")
         p.add_argument("--tts", default=None)
@@ -45,6 +46,9 @@ def main(argv=None):
         return
     ep = spec.load(a.episode)
     print(f"== {ep.id}: {ep.title}")
+    if a.cmd == "notes":
+        notes.build(ep, ep.notes)
+        return
     print("[1/6] physics checks")
     checks, ok = verify.run(ep)
     if a.cmd == "verify":
@@ -66,6 +70,8 @@ def main(argv=None):
     final = assemble.run(ep, vids, a.quality, a.burn)
     print("[6/6] QA")
     qa.run(ep, final, checks, {k: _dur(v) for k, v in vids.items()})
+    print("[+] summary notes")
+    notes.build(ep, ep.notes)
     (ep.output / "build.json").write_text(json.dumps(
         {"video": str(final), "quality": a.quality, "tts": a.tts or ep.voice.get("backend")}, indent=1))
 

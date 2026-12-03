@@ -42,6 +42,7 @@ class Episode:
     voice: dict
     scenes: list[Scene]
     checks: list[dict]
+    notes: dict = field(default_factory=dict)
 
     @property
     def build(self) -> Path:
@@ -96,5 +97,5 @@ def load(episode_dir: str | Path) -> Episode:
     return Episode(
         dir=d, id=data["id"], title=data["title"], subtitle=data.get("subtitle", ""),
         source=data.get("source", {}), voice=data.get("voice", {}),
-        scenes=scenes, checks=data.get("checks", []) or [],
+        scenes=scenes, checks=data.get("checks", []) or [], notes=data.get("notes") or {},
     )

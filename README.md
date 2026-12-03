@@ -19,6 +19,7 @@ textbook PDF ─ingest─▶ chNN.md + page PNG
    assemble ffmpeg: 장면 mux → concat → soft subtitle
                          ▼
    qa       qa.md + contact_sheet.png  → 사람 검수
+   notes    lecture.yaml의 notes: → 강의요약노트 PDF (16:9)
 ```
 
 파일럿: `courses/ch07/ep01_carrier_concentration` (§7.3–7.4, 약 4.5분).

@@ -7,7 +7,7 @@ source:
   pdf_pages: [131, 136]       # textbook/sections/ch07.md 에서 <!-- pdf page N --> 로 찾기
 voice:
   backend: edge               # edge | espeak | silent  (CLI --tts 로 덮어쓰기)
-  voice: ko-KR-InJoonNeural
+  voice: ko-KR-InJoonNeural    # 무료 neural. SunHiNeural(여), HyunsuMultilingualNeural(남)
   rate: "+0%"
 
 # 내레이터가 말하는 모든 숫자는 여기서 재현되어야 한다 (bandgap verify)
@@ -55,6 +55,31 @@ scenes:
     narration:
       - "반도체 소자 물리, 7장 첫 번째 강의입니다."
       - "오늘은 평형 상태 반도체 안에 전자가 몇 개 있는지, 그 숫자를 직접 계산해 보겠습니다."
+
+  - id: why
+    title: 이 장을 왜 알아야 하나
+    template: WhyItMatters
+    args:
+      header: "Ch7. 이 장을 왜 알아야 하나"
+      kicker: "WHY IT MATTERS"
+      rows:
+        - at: 1
+          q: "carrier 수가 소자랑 무슨 상관?"
+          a: "전류(8장)는 carrier 수 × 속도.\n몇 개인지 모르면 전류도 계산할 수 없다."
+        - at: 2
+          q: "뒤 챕터에서 어떻게 쓰여?"
+          a: "pn junction의 built-in potential = 양쪽 Fermi level 차 (10장)\nMOSFET threshold = 표면 전자 수가 doping과 같아지는 순간 (13장)"
+        - at: 3
+          q: "실무·면접에서도 나와?"
+          a: "\"온도가 오르면 누설 전류가 왜 급증하나?\"\n→ 답은 오늘 배울 n_i의 지수적 온도 의존성"
+      chain: ["7장 carrier 수", "8장 전류", "9장 비평형", "10–11장 pn junction", "13–14장 MOSFET"]
+      at_chain: 4
+    narration:
+      - "본론에 앞서, 이 장이 왜 중요한지부터 짚고 가겠습니다."
+      - "앞으로 배울 전류는 결국 carrier의 수 곱하기 속도입니다. 몇 개인지 모르면, 전류도 계산할 수 없습니다."
+      - "pn junction의 built-in potential은 양쪽 Fermi level의 차이이고, MOSFET의 threshold voltage도 표면의 전자 수가 doping 농도와 같아지는 순간으로 정의됩니다."
+      - "실무와 면접에서도 바로 나옵니다. 온도가 오르면 누설 전류가 왜 급증할까요? 그 답이 오늘 배울 intrinsic carrier 농도의 지수적 온도 의존성입니다."
+      - "즉 7장은, 뒤에 나오는 모든 소자 이야기의 출발점입니다."
 
   - id: hook
     title: 질문 — 전자는 몇 개인가
@@ -196,3 +221,96 @@ scenes:
       - text: "그리고 n_i는 bandgap과 온도만으로 정해집니다."
         say: "그리고 엔 아이는 bandgap과 온도만으로 정해집니다."
       - "다음 시간에는 doping으로 이 시소를 한쪽으로 기울여 보겠습니다."
+
+# ── 강의요약노트 (bandgap notes) ─────────────────────────────────────────────
+notes:
+  footer: "Ch7. The Semiconductor in Equilibrium"
+  pages:
+    - cover:
+        kicker: "CHAPTER 7 · LECTURE 1"
+        title: "Ch7-1. 전자의 수 = 자리 × 확률"
+        tags: ["Thermal equilibrium", "density of states × Fermi–Dirac", "Boltzmann approximation",
+               "Effective density of states $N_c, N_v$", "Mass-action law", "Intrinsic carrier concentration"]
+
+    - title: "Ch7. 큰 그림"
+      topic: "이 챕터를 왜 알아야 하나"
+      groups:
+        - q: "carrier 수가 소자랑 무슨 상관이에요?"
+          cards:
+            - "앞으로 배울 **전류**(8장)는 결국 'carrier 수 × 속도'예요. 몇 개인지 모르면 drift·diffusion 전류도 계산할 수 없어요."
+            - "pn junction의 **built-in potential**은 양쪽 Fermi level의 차이(10장), MOSFET의 **threshold voltage**는 표면 전자 수가 doping 농도와 같아지는 순간(13장)으로 정의돼요. 전부 이 장의 식으로 계산해요."
+        - q: "면접에서도 나와요?"
+          cards:
+            - "\"온도가 오르면 누설 전류가 왜 급증하나요?\", \"$n_i$는 왜 doping과 무관한가요?\", \"doping하면 Fermi level은 어디로 가나요?\" 같은 질문이 소자·공정 직무 면접 단골이에요."
+
+    - title: "Ch7. 큰 그림"
+      topic: "큰 그림"
+      groups:
+        - q: "이 강의의 흐름은요?"
+          cards:
+            - "① **자리 수** : density of states $g_c(E)$ → ② **확률** : Fermi–Dirac $f_F(E)$ → ③ **곱해서 적분** : $n_0 = N_c e^{-(E_c-E_F)/kT}$ → ④ **전자 × hole** : $n_0p_0 = n_i^2$ → ⑤ **온도 의존성** : $n_i \\propto T^{3/2}e^{-E_g/2kT}$"
+            - "핵심 메시지 : **carrier 수 = 유효 자리 수 × Boltzmann 확률**이고, 전자와 hole은 **곱이 일정한 시소**예요. Fermi level은 그 시소의 위치를 알려주는 눈금이에요."
+
+    - divider:
+        title: "7.3 Equilibrium Carrier Distribution"
+        tags: ["$n(E)=g_c(E)\\,f_F(E)$", "Boltzmann approximation", "$N_c$의 의미"]
+
+    - title: "7.3 Equilibrium Carrier Distribution"
+      topic: "자리 수 × 확률"
+      groups:
+        - q: "전자 수는 어떻게 세요?"
+          cards:
+            - "$$n_0=\\int_{E_c}^{\\infty} g_c(E)\\,f_F(E)\\,dE$$"
+            - "**density of states** : $g_c(E)=\\dfrac{4\\pi(2m_n^*)^{3/2}}{h^3}\\sqrt{E-E_c}$ — 밴드 끝에서 위로 갈수록 제곱근 꼴로 자리가 늘어요. $m_n^*$는 density-of-states effective mass(Si: $1.08\\,m_0$)."
+            - "**Fermi–Dirac distribution** : $f_F(E)=1/(1+e^{(E-E_F)/kT})$ — $E_F$에서 정확히 ½, 위로 갈수록 지수적으로 떨어져요."
+        - q: "전자는 밴드 어디에 몰려 있어요?"
+          cards:
+            - "곱 $n(E)$는 **$E_c + kT/2$**에서 최대이고 몇 $kT$ 위로는 거의 0이에요. 그래서 밴드의 실제 폭(수 eV)은 결과에 영향을 주지 않아요. Hole은 $g_v(1-f_F)$로 거울처럼 똑같아요."
+      comment: "자리는 위로 갈수록 많아지고, 확률은 위로 갈수록 급격히 줄어요. 두 경향이 만나는 밴드 바닥 바로 위에만 전자가 얇게 깔려 있다고 생각하면 돼요."
+
+    - title: "7.3 Equilibrium Carrier Distribution"
+      topic: "Boltzmann approximation과 $N_c$"
+      groups:
+        - q: "Boltzmann approximation이 뭐예요?"
+          cards:
+            - "$E-E_F \\gg kT$이면 분모의 1을 무시해서 $f_F \\approx e^{-(E-E_F)/kT}$. $3kT$에서 오차 약 **5%**예요. $E_c-E_F \\gtrsim 3kT$인 반도체를 **nondegenerate**라고 해요."
+        - q: "$N_c$는 무슨 의미예요?"
+          cards:
+            - "$$n_0=N_c\\,e^{-(E_c-E_F)/kT},\\qquad N_c\\equiv 2\\left(\\frac{2\\pi m_n^*kT}{h^2}\\right)^{3/2}$$"
+            - "conduction band의 모든 자리를 **$E_c$ 한 층에 모았을 때의 자리 수**예요. 앞의 2는 **spin degeneracy**. Si 300 K에서 $N_c = 2.8\\times10^{19}\\,\\mathrm{cm^{-3}}$, $N_c \\propto T^{3/2}$."
+        - q: "언제 쓰면 안 돼요?"
+          cards:
+            - "$E_F$가 밴드 끝에서 $3kT$ 이내(**degenerate**) → Fermi–Dirac integral $F_{1/2}$를 써야 해요. $E_F=E_c$이면 Boltzmann은 $n_0$를 약 **31% 과대평가**해요. 고농도 source/drain이 대표적이에요."
+      comment: "$N_c e^{-(E_c-E_F)/kT}$ = '극장 좌석 $N_c$개 × 각 좌석에 손님이 앉아 있을 확률'. 좌석 수는 재료와 온도가, 확률은 Fermi level이 정해요."
+
+    - divider:
+        title: "7.4 Intrinsic Carrier Concentration"
+        tags: ["Mass-action law $n_0p_0=n_i^2$", "$n_i$의 온도 의존성", "60 meV 규칙"]
+
+    - title: "7.4 Intrinsic Carrier Concentration"
+      topic: "Mass-action law"
+      groups:
+        - q: "$n_0p_0$는 왜 일정해요?"
+          cards:
+            - "$$n_0p_0=N_cN_v\\,e^{-(E_c-E_F)/kT}e^{-(E_F-E_v)/kT}=N_cN_v\\,e^{-E_g/kT}\\equiv n_i^2$$"
+            - "지수 속 **$E_F$가 상쇄**돼요. 그래서 곱은 doping과 무관하게 **재료($E_g$, $m^*$)와 온도만의 함수**예요. 한쪽이 늘면 다른 쪽이 줄어요."
+        - q: "$n_i$는 뭐로 정해져요?"
+          cards:
+            - "$n_i=\\sqrt{N_cN_v}\\,e^{-E_g/2kT} \\propto T^{3/2}e^{-E_g/2kT}$. 분모가 **$2kT$**인 이유 : 전자–hole 쌍 하나에 $E_g$가 들고 그 에너지를 두 입자가 나눠 가지기 때문이에요."
+            - "Si 300 K : 교재 Table 7.2는 $n_i = 1.5\\times10^{10}\\,\\mathrm{cm^{-3}}$ (최신 표준값은 $9.65\\times10^{9}$)."
+        - q: "Fermi level은 얼마나 움직여요?"
+          cards:
+            - "$E_F-E_{Fi}=kT\\ln(n_0/n_i)$ → 농도가 10배 바뀔 때마다 $kT\\ln10 \\approx$ **60 meV** 이동해요."
+      comment: "전자와 hole은 시소예요. Fermi level을 올리면 전자 쪽이 올라가고 hole 쪽이 내려가지만, 로그 눈금에서 두 높이의 합은 늘 $2\\log n_i$로 같아요."
+
+    - title: "Ch7-1. 정리"
+      topic: "핵심 식, 우리말로"
+      groups:
+        - q: "전자 수"
+          cards: ["$n_0=N_c\\,e^{-(E_c-E_F)/kT}$ — 전자 = 유효 자리 수 × Boltzmann 확률"]
+        - q: "전자와 hole의 관계"
+          cards: ["$n_0p_0=n_i^2$ — 평형에서 전자와 hole은 시소, 곱은 일정"]
+        - q: "온도·bandgap 의존성"
+          cards: ["$n_i\\propto T^{3/2}e^{-E_g/2kT}$ — bandgap이 클수록, 온도가 낮을수록 지수적으로 적다"]
+        - q: "다음 강의는요?"
+          cards: ["§7.5–7.8 : doping으로 시소를 기울이기 → charge neutrality, freeze-out, Fermi level 위치"]

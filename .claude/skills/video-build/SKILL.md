@@ -13,11 +13,12 @@ bandgap build <ep> -q final                                         # 1080p30, �
 bandgap build <ep> -q final --burn                                  # 자막 하드코딩 버전
 bandgap build <ep> --only seesaw                                    # 장면 하나만 렌더
 ```
-TTS: `edge`(기본, 한국어 neural, 인터넷 필요) · `espeak`(오프라인, 로봇음 — 샌드박스용) · `silent`.
+TTS: `edge`(기본, 무료 한국어 neural — ko-KR-InJoonNeural, 인터넷 필요; 클라우드 세션은 speech.platform.bing.com 허용 필요) · `espeak`(오프라인, 로봇음 — 샌드박스용) · `silent`.
 TTS 결과는 `build/tts_cache`에 문장 단위로 캐시 → 수정한 line만 다시 합성.
 
 산출물 `output/`: `<id>.mp4`(soft subtitle), `.srt`, `.vtt`, `chapters.txt`(YouTube 챕터),
-`qa.md`, `contact_sheet.png`.
+`qa.md`, `contact_sheet.png`, `<id>_notes.pdf`(강의요약노트, `bandgap notes <ep>`로 따로 생성 가능).
+노트 미리보기 PNG: `build/notes/previews/pNN.png` → Read로 레이아웃 확인.
 
 ## 검수 (수동 NLE 대신)
 1. `qa.md`: physics FAIL/WARN, overrun(애니메이션이 내레이션보다 김), freeze(2초 이상 정지) 확인.

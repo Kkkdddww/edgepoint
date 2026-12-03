@@ -1,0 +1,8 @@
+{
+  "name": "bandgap-notes",
+  "private": true,
+  "description": "Summary-note PDF rendering (KaTeX + Playwright)",
+  "dependencies": {
+    "katex": "^0.16.11"
+  }
+}

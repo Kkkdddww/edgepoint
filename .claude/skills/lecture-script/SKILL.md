@@ -17,9 +17,11 @@ description: Write or revise a BANDGAP episode's lecture.yaml (narration + scene
 
 ## 장면 구조 (모든 에피소드 공통)
 1. `title` (TitleCard)
-2. `hook` — 질문/숫자로 시작. **현상 먼저** (custom)
-3. 현상 시각화 (custom Manim) → 4. 수식 유도 (EquationCard) → 5. 소자·숫자 의미 (custom 또는 KeyPoints)
-6. `qna` (QnA, 교재 Q&A 박스) → 7. `summary` (Summary + 다음 에피소드)
+2. `why` (WhyItMatters) — **이 장을 왜 알아야 하나** (필수). 뒤 챕터 연결 · 소자 의미 · 실무/면접 질문,
+   하단 `chain`에 커리큘럼 경로. 교재 각 장의 "The Big Picture"와 "어디로 이어지나"를 근거로 쓴다.
+3. `hook` — 질문/숫자로 시작. **현상 먼저** (custom)
+4. 현상 시각화 (custom Manim) → 5. 수식 유도 (EquationCard) → 6. 소자·숫자 의미 (custom 또는 KeyPoints)
+7. `qna` (QnA, 교재 Q&A 박스) → 8. `summary` (Summary + 다음 에피소드)
 Physics → Mathematics → Device Engineering 순서를 지킨다.
 
 ## 문체 규칙
@@ -34,6 +36,16 @@ Physics → Mathematics → Device Engineering 순서를 지킨다.
 - 템플릿(코드 불필요): TitleCard, KeyPoints, EquationCard, QnA, Summary — 인자는 `bandgap/visuals/templates.py` docstring.
   요소마다 `at: <line index>`로 등장 시점을 지정.
 - 개념 애니메이션은 `custom: scenes.py:ClassName` → manim-scene 스킬.
+
+## 강의요약노트 (`notes:`) — 매 에피소드 필수
+같은 lecture.yaml의 `notes:`에 작성 → `bandgap notes <ep>` → `output/<id>_notes.pdf` (16:9).
+- 페이지 순서: `cover` → "ChN. 큰 그림"(# 이 챕터를 왜 알아야 하나, # 큰 그림) → 절마다 `divider` + 내용 페이지 1–2장 → "정리".
+- 내용 페이지: `title`(절 번호+제목), `topic`(가운데 # 알약), `groups`[{q: 왼쪽 질문 칩, cards: 오른쪽 설명}], `comment`(직관 코멘트).
+- 문체: 노트는 **해요체** ("~예요", "~해요"), 질문 칩은 학생 말투 ("왜 단결정이 중요해요?").
+- 카드: `**굵게**` 핵심어, `$…$` 인라인 수식, `$$…$$`만 있는 카드는 가운데 정렬 수식 카드.
+  YAML 큰따옴표 안에서는 백슬래시를 두 번 (`\\frac`).
+- 한 페이지 그룹 2–3개, 카드 4–5개 이하. 넘치면 print 단계가 `WARN overflowing pages`를 출력 → 페이지를 나눈다.
+- 영상과 같은 숫자·식만 쓴다 (checks로 검증된 값).
 
 ## 끝나면
 `bandgap verify <ep>` → `bandgap build <ep> --tts silent` (빠른 타이밍 확인) → video-build 스킬.

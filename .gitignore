@@ -8,3 +8,4 @@ courses/**/output/
 textbook/*.pdf
 textbook/pages/
 textbook/sections/
+node_modules/

@@ -131,3 +131,51 @@ class Summary(NarratedScene):
             nx = ko("다음 ▸ " + a["next"], 24, THEME["accent"]).to_corner(DOWN + RIGHT, buff=0.6)
             self.play(FadeIn(nx), run_time=0.5)
         self.finish()
+
+
+class WhyItMatters(NarratedScene):
+    """'이 장을 왜 알아야 하나' — question chip on the left, answer card on the right.
+    args: header, kicker, rows: [{at, q, a}], chain: [str, ...] (curriculum path, shown last), at_chain
+    """
+
+    def construct(self):
+        a = self.args
+        hdr = self.header(a.get("header", "왜 중요한가"), a.get("kicker", "WHY IT MATTERS"))
+        self.add(hdr)
+        rows = []
+        for r in a["rows"]:
+            chip_t = ko(r["q"], 22, THEME["dim"])
+            chip = VGroup(RoundedRectangle(width=chip_t.width + 0.5, height=chip_t.height + 0.35,
+                                           corner_radius=0.12, fill_color="#1C212B", fill_opacity=1,
+                                           stroke_width=0), chip_t)
+            card_t = ko(r["a"], 24, line_spacing=0.9)
+            if card_t.width > 8.2:
+                card_t.scale_to_fit_width(8.2)
+            card = VGroup(RoundedRectangle(width=card_t.width + 0.6, height=card_t.height + 0.45,
+                                           corner_radius=0.15, fill_color="#171C25", fill_opacity=1,
+                                           stroke_color=THEME["accent"], stroke_width=1.2), card_t)
+            rows.append((r.get("at", 0), chip, card))
+        col_chips = VGroup(*[c for _, c, _ in rows])
+        col_cards = VGroup(*[c for _, _, c in rows]).arrange(DOWN, buff=0.35, aligned_edge=LEFT)
+        col_cards.to_edge(RIGHT, buff=0.6).shift(DOWN * 0.15)
+        for _, chip, card in rows:
+            chip.next_to(card, LEFT, buff=0.5)
+            chip.to_edge(LEFT, buff=0.6).match_y(card)
+        for at, chip, card in rows:
+            self.cue(at)
+            self.play(FadeIn(chip, shift=RIGHT * 0.2), FadeIn(card, shift=LEFT * 0.2), run_time=0.7)
+        if a.get("chain"):
+            self.cue(a.get("at_chain", len(self.lines) - 1))
+            items = [ko(c, 20, THEME["accent"] if i == 0 else THEME["dim"], weight="BOLD" if i == 0 else "NORMAL")
+                     for i, c in enumerate(a["chain"])]
+            chain = VGroup()
+            for i, it in enumerate(items):
+                if i:
+                    chain.add(ko("→", 20, THEME["dim"]))
+                chain.add(it)
+            chain.arrange(RIGHT, buff=0.2).to_edge(DOWN, buff=0.35)
+            if chain.width > 13:
+                chain.scale_to_fit_width(13)
+            self.play(VGroup(col_chips, col_cards).animate.shift(UP * 0.25),
+                      FadeIn(chain, shift=UP * 0.2), run_time=0.7)
+        self.finish()
