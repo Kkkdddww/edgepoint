@@ -1,0 +1,198 @@
+id: ch07-ep01
+title: "전자의 수 = 자리 × 확률"
+subtitle: "Equilibrium carrier concentration과 mass-action law"
+source:
+  chapter: 7
+  sections: ["7.3", "7.4"]
+  pdf_pages: [131, 136]       # textbook/sections/ch07.md 에서 <!-- pdf page N --> 로 찾기
+voice:
+  backend: edge               # edge | espeak | silent  (CLI --tts 로 덮어쓰기)
+  voice: ko-KR-InJoonNeural
+  rate: "+0%"
+
+# 내레이터가 말하는 모든 숫자는 여기서 재현되어야 한다 (bandgap verify)
+checks:
+  - name: "Si 원자 밀도 ≈ 5×10²² cm⁻³ (a = 5.431 Å, diamond 8 atoms/cell)"
+    expr: "8/(5.431e-8)**3"
+    expect: 5.0e22
+    rtol: 0.01
+  - name: "Si N_c(300 K) = 2.8×10¹⁹ cm⁻³ (m_n* = 1.08 m₀)"
+    expr: "2*(2*pi*1.08*m0*k*300/h**2)**1.5 * 1e-6"
+    expect: 2.8e19
+    rtol: 0.02
+  - name: "Γ(3/2) = √π/2"
+    expr: "gamma(1.5)"
+    expect: 0.886227
+    rtol: 1.0e-6
+  - name: "E−E_F = 3kT 에서 Boltzmann 상대오차 ≈ 5%"
+    expr: "exp(-3)/(1/(1+exp(3))) - 1"
+    expect: 0.05
+    rtol: 0.02
+  - name: "Doping 10배당 E_F 이동 ≈ 60 meV (kT ln10 @300 K)"
+    expr: "kT300*log(10)"
+    expect: 0.060
+    rtol: 0.01
+  - name: "E_F = E_c 에서 정확한 n₀/N_c = 0.765 (Boltzmann 31% 과대)"
+    expr: "fd_half(0)"
+    expect: 0.765
+    rtol: 0.005
+  - name: "Table 7.2 내부 일관성: √(N_c N_v)·e^(−E_g/2kT) vs n_i = 1.5×10¹⁰"
+    expr: "sqrt(2.8e19*1.04e19)*exp(-1.12/(2*kT300))"
+    expect: 1.5e10
+    rtol: 0.15
+    level: warn
+    note: "표의 N_c·N_v·E_g로 계산하면 ≈6.7×10⁹. 고전값 1.5×10¹⁰과 최신값 9.65×10⁹(Altermatt) 사이 — 교재 표기 정리 필요. 내레이션은 '약 10¹⁰'으로만 말함."
+
+scenes:
+  - id: title
+    title: 오프닝
+    template: TitleCard
+    args:
+      kicker: "CHAPTER 7 · THE SEMICONDUCTOR IN EQUILIBRIUM"
+      title: "전자의 수 = 자리 × 확률"
+      subtitle: "Equilibrium carrier concentration과 mass-action law"
+      source: "Lecture Notes on Semiconductor Device Physics · §7.3–7.4"
+    narration:
+      - "반도체 소자 물리, 7장 첫 번째 강의입니다."
+      - "오늘은 평형 상태 반도체 안에 전자가 몇 개 있는지, 그 숫자를 직접 계산해 보겠습니다."
+
+  - id: hook
+    title: 질문 — 전자는 몇 개인가
+    custom: scenes.py:Hook
+    narration:
+      - text: "Silicon 1 cm³에는 원자가 약 5 × 10²² 개 들어 있습니다."
+        say: "실리콘 1 세제곱센티미터에는 원자가 약 5 곱하기 10의 22제곱 개 들어 있습니다."
+      - text: "그런데 상온에서 전류를 나를 수 있는 conduction band 전자는 고작 10¹⁰ 개 정도입니다."
+        say: "그런데 상온에서 전류를 나를 수 있는 conduction band 전자는 고작 10의 10제곱 개 정도입니다."
+      - "원자 1조 개 중 하나도 안 되는 셈이죠. 이 숫자는 어디서 나올까요?"
+      - "답은 한 줄입니다. 앉을 수 있는 자리의 수, 곱하기, 그 자리가 차 있을 확률."
+
+  - id: dos_fermi
+    title: density of states × Fermi–Dirac
+    custom: scenes.py:DosTimesFermi
+    narration:
+      - text: "먼저 자리의 수, density of states g_c(E)입니다. 밴드 끝에서 위로 갈수록 √(E − E_c) 꼴로 늘어납니다."
+        say: "먼저 자리의 수, density of states 지 씨 입니다. 밴드 끝에서 위로 갈수록 루트 E 마이너스 E 씨 꼴로 늘어납니다."
+      - text: "다음은 확률, Fermi–Dirac distribution f_F(E)입니다. E_F에서 정확히 ½이고, 위로 갈수록 지수적으로 떨어집니다."
+        say: "다음은 확률, Fermi–Dirac distribution 입니다. 페르미 레벨에서 정확히 2분의 1이고, 위로 갈수록 지수적으로 떨어집니다."
+      - "둘을 곱하면, conduction band 바닥 바로 위에 좁은 봉우리가 생깁니다."
+      - text: "이 봉우리의 면적이 바로 전자 농도 n₀입니다. 봉우리는 E_c + kT/2에서 가장 높고, 몇 kT만 올라가도 사라집니다."
+        say: "이 봉우리의 면적이 바로 전자 농도 엔 제로입니다. 봉우리는 E 씨 더하기 kT 분의 2 지점에서 가장 높고, 몇 kT만 올라가도 사라집니다."
+      - text: "Hole은 거울에 비춘 것처럼, g_v(E)와 1 − f_F의 곱입니다. 너무 작아서 60배 확대해야 보이네요."
+        say: "Hole은 거울에 비춘 것처럼, 밸런스 밴드 상태 밀도와 1 마이너스 f의 곱입니다. 너무 작아서 60배 확대해야 보이네요."
+
+  - id: derivation
+    title: 적분 → N_c exp
+    template: EquationCard
+    args:
+      header: "n₀ 유도"
+      kicker: "DERIVATION 7.1"
+      box_last: true
+      steps:
+        - at: 0
+          tex: "n_0=\\int_{E_c}^{\\infty} g_c(E)\\,f_F(E)\\,dE"
+          note: "자리 수 × 확률을 모든 에너지에 대해 더한다"
+        - at: 1
+          tex: "f_F(E)\\approx e^{-(E-E_F)/kT}\\qquad (E-E_F\\gtrsim 3kT)"
+          note: "Boltzmann approximation — 3kT에서 오차 약 5%"
+        - at: 2
+          tex: "n_0=\\frac{4\\pi(2m_n^*kT)^{3/2}}{h^3}\\,e^{-(E_c-E_F)/kT}\\int_0^\\infty \\eta^{1/2}e^{-\\eta}\\,d\\eta"
+          note: "η ≡ (E − E_c)/kT 로 치환, E와 무관한 인자는 밖으로"
+        - at: 3
+          tex: "\\int_0^\\infty \\eta^{1/2}e^{-\\eta}\\,d\\eta=\\Gamma\\!\\left(\\tfrac{3}{2}\\right)=\\frac{\\sqrt{\\pi}}{2}"
+          note: "Gamma function"
+        - at: 4
+          tex: "n_0=N_c\\,e^{-(E_c-E_F)/kT},\\qquad N_c\\equiv 2\\left(\\frac{2\\pi m_n^* kT}{h^2}\\right)^{3/2}"
+          size: 50
+          note: "앞의 2는 spin degeneracy"
+    narration:
+      - "이제 이 면적을 계산해 봅시다. 출발점은 자리 수 곱하기 확률의 적분입니다."
+      - text: "E − E_F가 3kT보다 크면 분모의 1을 무시할 수 있습니다. 이것이 Boltzmann approximation입니다."
+        say: "E 마이너스 E F가 3kT보다 크면 분모의 1을 무시할 수 있습니다. 이것이 Boltzmann approximation입니다."
+      - "지수를 E_c 기준으로 쪼개면, 에너지와 무관한 인자가 적분 밖으로 나옵니다."
+      - "남은 적분은 감마 함수, 2분의 3에서의 값으로 루트 파이 나누기 2입니다."
+      - text: "정리하면 n₀ = N_c exp[−(E_c − E_F)/kT]. 단 한 줄의 식이 됩니다."
+        say: "정리하면, 엔 제로는 엔 씨 곱하기 익스포넨셜, 마이너스 E 씨 빼기 E F, 나누기 kT. 단 한 줄의 식이 됩니다."
+        pause: 0.4
+
+  - id: nc_meaning
+    title: N_c의 의미
+    custom: scenes.py:EffectiveLevel
+    narration:
+      - "이 식이 말하는 그림은 아주 단순합니다."
+      - text: "conduction band의 모든 자리를 E_c 한 층에 N_c 개 모아 두었다고 생각하는 겁니다."
+        say: "conduction band의 모든 자리를 E 씨 한 층에 엔 씨 개 모아 두었다고 생각하는 겁니다."
+      - text: "그리고 각 자리는 exp[−(E_c − E_F)/kT]의 확률로 차 있습니다."
+        say: "그리고 각 자리는 익스포넨셜 마이너스 E 씨 빼기 E F 나누기 kT의 확률로 차 있습니다."
+      - text: "Silicon에서 N_c는 상온 기준 2.8 × 10¹⁹ cm⁻³입니다."
+        say: "실리콘에서 엔 씨는 상온 기준 2.8 곱하기 10의 19제곱 퍼 세제곱센티미터입니다."
+
+  - id: seesaw
+    title: mass-action law — 전자와 hole의 시소
+    custom: scenes.py:MassAction
+    narration:
+      - text: "Hole도 똑같이 p₀ = N_v exp[−(E_F − E_v)/kT]입니다. 이제 둘을 곱해 봅시다."
+        say: "홀도 똑같이, 피 제로는 엔 브이 곱하기 익스포넨셜 마이너스 E F 빼기 E 브이 나누기 kT입니다. 이제 둘을 곱해 봅시다."
+      - text: "지수 속 E_F가 상쇄되어 사라지고, bandgap E_g만 남습니다."
+        say: "지수 속 페르미 레벨이 상쇄되어 사라지고, bandgap 만 남습니다."
+      - "Fermi level을 위로 올리면 전자는 늘고, hole은 줄어듭니다."
+      - text: "내리면 반대입니다. 하지만 곱 n₀p₀는 언제나 n_i²로 일정합니다. 이것이 mass-action law입니다."
+        say: "내리면 반대입니다. 하지만 엔 제로 곱하기 피 제로는 언제나 엔 아이 제곱으로 일정합니다. 이것이 mass-action law입니다."
+      - "로그 눈금에서 보면, Fermi level이 약 60 meV 움직일 때마다 농도가 10배씩 바뀝니다."
+
+  - id: intrinsic
+    title: n_i의 온도 의존성
+    template: EquationCard
+    args:
+      header: "Intrinsic carrier concentration"
+      kicker: "§7.4"
+      box_last: true
+      steps:
+        - at: 0
+          tex: "n_0p_0=N_cN_v\\,e^{-E_g/kT}"
+          note: "E_F와 무관 — 재료와 온도만의 함수"
+        - at: 1
+          tex: "n_i=\\sqrt{N_cN_v}\\;e^{-E_g/2kT}\\;\\propto\\;T^{3/2}e^{-E_g/2kT}"
+          note: "분모의 2kT: 전자–hole 쌍 하나에 Eg, 두 입자가 나눠 가진다"
+    narration:
+      - text: "순수한 결정에서는 n₀ = p₀ 이므로, 이 일정한 곱의 제곱근이 intrinsic carrier 농도 n_i입니다."
+        say: "순수한 결정에서는 엔 제로와 피 제로가 같으므로, 이 일정한 곱의 제곱근이 intrinsic carrier 농도 엔 아이입니다."
+      - text: "지수의 분모가 2kT인 이유는, 전자–hole 쌍 하나를 만드는 데 E_g가 들고 그 에너지를 두 입자가 나눠 갖기 때문입니다."
+        say: "지수의 분모가 2kT인 이유는, 전자 홀 쌍 하나를 만드는 데 밴드갭 에너지가 들고, 그 에너지를 두 입자가 나눠 갖기 때문입니다."
+      - "그래서 bandgap이 크고 온도가 낮을수록 intrinsic carrier는 지수적으로 적어집니다."
+
+  - id: qna
+    title: Q&A
+    template: QnA
+    args:
+      question: "Boltzmann approximation은 언제 쓰면 안 되나?"
+      answer: "Fermi level이 밴드 끝에서 3kT 이내로 다가갈 때.\nSi에서는 n₀ ≈ 1.4×10¹⁸ cm⁻³ 부근부터.\nFermi level이 밴드 끝에 닿으면 n₀를 약 31% 과대평가한다."
+      at_answer: 1
+    narration:
+      - "여기서 자연스러운 의문. Boltzmann approximation은 언제 쓰면 안 될까요?"
+      - "Fermi level이 밴드 끝에서 3kT 이내로 다가갈 때입니다."
+      - "Fermi level이 밴드 끝에 딱 붙으면, Boltzmann approximation은 전자 수를 약 31퍼센트나 과대평가합니다. 고농도 source, drain에서는 이 차이를 무시할 수 없습니다."
+
+  - id: summary
+    title: 정리
+    template: Summary
+    args:
+      next: "§7.5–7.8  Doping과 charge neutrality"
+      at_next: 3
+      items:
+        - at: 0
+          tex: "n_0=N_c\\,e^{-(E_c-E_F)/kT}"
+          gloss: "전자 = 유효 자리 수 × Boltzmann 확률"
+        - at: 1
+          tex: "n_0p_0=n_i^2"
+          gloss: "전자와 hole은 시소 — 곱은 일정"
+        - at: 2
+          tex: "n_i\\propto T^{3/2}e^{-E_g/2kT}"
+          gloss: "bandgap이 클수록, 추울수록 지수적으로 적다"
+    narration:
+      - "정리합니다. 전자의 수는 유효 자리 수 곱하기 Boltzmann 확률."
+      - text: "전자와 hole은 시소처럼 움직이지만, 그 곱은 n_i²으로 일정합니다."
+        say: "전자와 홀은 시소처럼 움직이지만, 그 곱은 엔 아이 제곱으로 일정합니다."
+      - text: "그리고 n_i는 bandgap과 온도만으로 정해집니다."
+        say: "그리고 엔 아이는 bandgap과 온도만으로 정해집니다."
+      - "다음 시간에는 doping으로 이 시소를 한쪽으로 기울여 보겠습니다."

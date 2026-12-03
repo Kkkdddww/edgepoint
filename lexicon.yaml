@@ -1,0 +1,43 @@
+# Spoken-form lexicon. Subtitles keep the English term (교재 표기 그대로);
+# TTS reads the Korean lecturer-style pronunciation on the right.
+# Applied longest-key-first, so "effective density of states" wins over "density of states".
+say:
+  Fermi–Dirac distribution: 페르미 디랙 분포
+  Fermi–Dirac: 페르미 디랙
+  quasi-Fermi level: 쿼자이 페르미 레벨
+  Fermi level: 페르미 레벨
+  Boltzmann approximation: 볼츠만 근사
+  Boltzmann tail: 볼츠만 꼬리
+  Boltzmann: 볼츠만
+  conduction band: 컨덕션 밴드
+  valence band: 밸런스 밴드
+  density of states: 덴서티 오브 스테이츠
+  effective density of states: 이펙티브 덴서티 오브 스테이츠
+  effective mass: 유효 질량
+  bandgap: 밴드갭
+  intrinsic carrier: 인트린직 캐리어
+  intrinsic: 인트린직
+  extrinsic: 익스트린직
+  nondegenerate: 논디제너릿
+  degenerate: 디제너릿
+  majority carrier: 머조리티 캐리어
+  minority carrier: 마이너리티 캐리어
+  carrier: 캐리어
+  mass-action law: 매스 액션 법칙
+  charge neutrality: 전하 중성 조건
+  freeze-out: 프리즈 아웃
+  thermal equilibrium: 열평형
+  Thermal equilibrium: 열평형
+  doping: 도핑
+  Doping: 도핑
+  donor: 도너
+  acceptor: 억셉터
+  hole: 홀
+  Hole: 홀
+  Silicon: 실리콘
+  pn junction: 피엔 접합
+  built-in potential: 빌트인 포텐셜
+  MOSFET: 모스펫
+  meV: 밀리 일렉트론 볼트
+  eV: 일렉트론 볼트
+  cm³: 세제곱센티미터

@@ -1,0 +1,24 @@
+[project]
+name = "bandgap"
+version = "0.1.0"
+description = "BANDGAP — textbook → narrated lecture video pipeline (Semiconductor Device Physics)"
+requires-python = ">=3.10"
+dependencies = [
+  "manim>=0.18",
+  "pyyaml>=6",
+  "numpy",
+  "scipy",
+]
+
+[project.optional-dependencies]
+edge = ["edge-tts>=6.1"]          # Korean neural TTS (default on your machine)
+
+[project.scripts]
+bandgap = "bandgap.cli:main"
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+include = ["bandgap*"]
