@@ -83,8 +83,6 @@
 }
 \newtcbtheorem[number within=section]{definition}{Definition}
   {thmbase, colframe=navy, colback=navy!4}{def}
-\newtcbtheorem[use counter from=definition]{postulate}{Postulate}
-  {thmbase, colframe=slate, colback=slate!5}{post}
 \newtcbtheorem[use counter from=definition]{theorem}{Theorem}
   {thmbase, colframe=crimson, colback=crimson!4}{thm}
 \newtcbtheorem[use counter from=definition]{proposition}{Proposition}
@@ -235,12 +233,11 @@
       \item \textbf{Hamiltonian} (전체 에너지): \quad $H(x,p)=\dfrac{p^2}{2m}+V(x)$
     \end{itemize}
   \end{definition}
-  \begin{postulate}{Hamilton's equations}{ham}
-    \[
-      \dot x=\frac{\partial H}{\partial p},\qquad
-      \dot p=-\frac{\partial H}{\partial x}.
-    \]
-  \end{postulate}
+  \begin{definition}{Hamiltonian flow}{ham}
+    상태의 시간 발전 $t\mapsto(x(t),p(t))$는
+    \ $\displaystyle\dot x=\frac{\partial H}{\partial p},\ \ \dot p=-\frac{\partial H}{\partial x}$\
+    의 해로 정의한다.
+  \end{definition}
   \begin{remarkbox}
     상태가 정해지면 모든 물리량의 값이 \textbf{확정적으로} 정해진다: $f$의 값은 $f(x,p)$.
   \end{remarkbox}
@@ -276,17 +273,17 @@
   \begin{definition}{Inner product on $L^2(\mathbb R)$}{ip}
     \[
       \langle \varphi,\psi\rangle=\int_{-\infty}^{\infty}\overline{\varphi(x)}\,\psi(x)\,dx,
-      \qquad \|\psi\|^2=\langle\psi,\psi\rangle .
+      \qquad \|\psi\|^2=\langle\psi,\psi\rangle
+      \qquad\text{\small(첫 자리에 대해 conjugate-linear)}
     \]
-    (첫 번째 자리에 대해 conjugate-linear)
   \end{definition}
-  \begin{postulate}{State, Born rule}{state}
+  \begin{definition}{Quantum state, position distribution}{state}
     \begin{itemize}
-      \item 입자의 상태는 $\|\psi\|=1$인 \textbf{wave function} $\psi(\cdot,t)\in L^2(\mathbb R)$이다.
-      \item $|\psi(x,t)|^2$는 위치의 \textbf{probability density}이다:
-        \ $P(a\le x\le b)=\displaystyle\int_a^b|\psi(x,t)|^2\,dx$.
+      \item \textbf{상태}: $\|\psi\|=1$인 \textbf{wave function} $\psi(\cdot,t)\in L^2(\mathbb R)$.
+      \item 위치의 \textbf{probability density}를 $|\psi(x,t)|^2$로 정의한다:
+        \ $P(a\le x\le b)=\displaystyle\int_a^b|\psi(x,t)|^2\,dx$\ \ ($\|\psi\|=1$이므로 확률측도).
     \end{itemize}
-  \end{postulate}
+  \end{definition}
   \begin{remarkbox}
     고전역학과 달리 상태는 위치를 \textbf{확률분포}로만 알려준다.
     $\mathbb R^2$의 점 $\;\longrightarrow\;$ 무한차원 Hilbert space의 단위벡터.
@@ -294,13 +291,13 @@
 \end{frame}
 
 \begin{frame}{물리량 = operator}
-  \begin{postulate}{Observable}{obs}
-    각 물리량 $A$에는 $L^2$ 위의 linear operator $\hat A$가 대응하고,
-    상태 $\psi$에서 $A$를 측정한 값의 평균 (\textbf{expectation value})은
+  \begin{definition}{Observable, expectation value}{obs}
+    \textbf{물리량}은 $L^2$ 위의 linear operator $\hat A$로 나타내고,
+    상태 $\psi$에서 측정값의 평균 (\textbf{expectation value})을 다음으로 정의한다:
     \[
       \langle A\rangle_\psi=\langle\psi,\hat A\psi\rangle .
     \]
-  \end{postulate}
+  \end{definition}
   \vskip2pt
   측정값의 평균은 실수여야 한다. 따라서 다음 질문이 자연스럽다:
   \begin{center}
@@ -351,13 +348,14 @@
       \end{definition}
     \end{column}
     \begin{column}{0.49\textwidth}
-      \begin{postulate}{de Broglie relation}{debroglie}
-        Plane wave
+      \begin{remarkbox}[Physical input: de Broglie]
+        실험적으로, plane wave
         \[\psi(x,t)=e^{i(kx-\omega t)}\]
         ($k$: wave number, $\omega$: angular frequency)는 운동량과 에너지가
         \[p=\hbar k,\qquad E=\hbar\omega\]
-        인 상태를 나타낸다.
-      \end{postulate}
+        인 입자처럼 행동한다.
+        \textbf{이 관찰을 동기로} $\hat p$를 정의한다.
+      \end{remarkbox}
     \end{column}
   \end{columns}
   \vskip4pt
@@ -446,18 +444,18 @@
     \quad\longmapsto\quad
     \hat H=-\frac{\hbar^2}{2m}\frac{\partial^2}{\partial x^2}+V(x).
   \]
-  \begin{postulate}{Schrödinger equation}{schr}
-    \[
-      i\hbar\,\frac{\partial\psi}{\partial t}=\hat H\psi .
-    \]
-  \end{postulate}
+  \begin{definition}{Time evolution: Schrödinger equation}{schr}
+    상태의 시간 발전은
+    \ $\displaystyle i\hbar\,\frac{\partial\psi}{\partial t}=\hat H\psi$\
+    의 해로 정의한다.
+  \end{definition}
   \begin{proposition}{Stationary states}{stat}
     $\psi(x,t)=\varphi(x)\,e^{-iEt/\hbar}$가 해 $\iff$ \ $\hat H\varphi=E\varphi$
     \quad (\textbf{eigenvalue problem}).
   \end{proposition}
   \begin{remarkbox}
-    plane wave에서 $i\hbar\,\partial_t$는 $E=\hbar\omega$를 곱하므로 heuristic하게는 ``$\hat E=\hat H$''.
-    엄밀하게는 시간은 observable이 아니므로 위 식을 공준으로 둔다.
+    동기: plane wave에서 $i\hbar\,\partial_t$는 $E=\hbar\omega$를 곱한다 (``$\hat E=\hat H$'').
+    일관성: $\hat H$가 self-adjoint이면 해는 $\psi(t)=e^{-it\hat H/\hbar}\psi_0$ (Stone), unitary이므로 $\|\psi(t)\|=1$이 유지된다.
   \end{remarkbox}
 \end{frame}
 
