@@ -1,0 +1,597 @@
+% Quantization — 응용수학과 세미나 발표 (20분)
+% Build: xelatex quantization.tex (두 번)
+\documentclass[aspectratio=169,10pt,notheorems]{beamer}
+
+% ---------------------------------------------------------------
+% Fonts
+% ---------------------------------------------------------------
+\usepackage{kotex}
+\setmainhangulfont{NanumMyeongjo}
+\setsanshangulfont{NanumGothic}
+\usefonttheme[onlymath]{serif}
+
+% ---------------------------------------------------------------
+% Packages
+% ---------------------------------------------------------------
+\usepackage{amsmath,amssymb,mathtools,physics}
+\usepackage{booktabs}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.17}
+\usepackage[most]{tcolorbox}
+
+% ---------------------------------------------------------------
+% Colors
+% ---------------------------------------------------------------
+\definecolor{ink}{HTML}{1B1F2A}
+\definecolor{navy}{HTML}{1F3A68}
+\definecolor{crimson}{HTML}{9E2A2B}
+\definecolor{teal}{HTML}{1D6F5F}
+\definecolor{slate}{HTML}{4A5160}
+\definecolor{mute}{HTML}{A4A9B3}
+\definecolor{paper}{HTML}{F4F6FA}
+
+% ---------------------------------------------------------------
+% Beamer look: 논문 발표 스타일 (흰 배경, 상단 진행 표시줄)
+% ---------------------------------------------------------------
+\setbeamertemplate{navigation symbols}{}
+\setbeamercolor{normal text}{fg=ink}
+\setbeamercolor{frametitle}{fg=navy}
+\setbeamerfont{frametitle}{series=\bfseries,size=\Large}
+\setbeamercolor{title}{fg=navy}
+\setbeamerfont{title}{series=\bfseries,size=\huge}
+\setbeamercolor{structure}{fg=navy}
+\setbeamertemplate{itemize items}{\small\raise0.15ex\hbox{$\blacktriangleright$}}
+\setbeamertemplate{enumerate items}[default]
+
+% 상단: 발표 흐름 (현재 단계 강조, 지난 단계 진하게, 남은 단계 흐리게)
+\newcommand{\navitem}[2]{%
+  \ifnum\value{section}=#1\relax
+    {\color{crimson}\bfseries #2}%
+  \else\ifnum\value{section}>#1\relax
+    {\color{slate}#2}%
+  \else
+    {\color{mute}#2}%
+  \fi\fi}
+\newcommand{\navsep}{\enspace{\color{mute}$\rightarrow$}\enspace}
+\setbeamertemplate{headline}{%
+  \vskip6pt
+  \hbox to\paperwidth{\hfil\footnotesize
+    \navitem{1}{고전역학}\navsep
+    \navitem{2}{양자역학의 무대}\navsep
+    \navitem{3}{양자화 규칙}\navsep
+    \navitem{4}{예제: 상자 속 입자}\navsep
+    \navitem{5}{정리}\hfil}%
+}
+\setbeamertemplate{footline}{%
+  \hbox to\paperwidth{\hskip12pt\scriptsize\color{mute}%
+    Quantization\hfil\insertframenumber\,/\,\inserttotalframenumber\hskip12pt}%
+  \vskip6pt}
+
+% ---------------------------------------------------------------
+% Theorem boxes
+% ---------------------------------------------------------------
+\tcbset{
+  thmbase/.style={
+    enhanced, breakable=false, sharp corners=south,
+    boxrule=0.6pt, left=6pt, right=6pt, top=4pt, bottom=4pt,
+    fonttitle=\bfseries\small, coltitle=white,
+    separator sign none, description delimiters parenthesis,
+    description font=\mdseries,
+    before skip=4pt, after skip=6pt},
+}
+\newtcbtheorem[number within=section]{definition}{Definition}
+  {thmbase, colframe=navy, colback=navy!4}{def}
+\newtcbtheorem[use counter from=definition]{postulate}{Postulate}
+  {thmbase, colframe=slate, colback=slate!5}{post}
+\newtcbtheorem[use counter from=definition]{theorem}{Theorem}
+  {thmbase, colframe=crimson, colback=crimson!4}{thm}
+\newtcbtheorem[use counter from=definition]{proposition}{Proposition}
+  {thmbase, colframe=crimson, colback=crimson!4}{prop}
+\newtcbtheorem[use counter from=definition]{corollary}{Corollary}
+  {thmbase, colframe=crimson, colback=crimson!4}{cor}
+\newtcbtheorem[use counter from=definition]{example}{Example}
+  {thmbase, colframe=teal, colback=teal!4}{ex}
+
+\newtcolorbox{remarkbox}[1][Remark]{
+  enhanced, frame hidden, colback=paper, sharp corners,
+  left=6pt, right=6pt, top=4pt, bottom=4pt, before skip=4pt, after skip=4pt,
+  fontupper=\small,
+  title={#1}, attach title to upper={\ \ }, fonttitle=\bfseries\small, coltitle=slate}
+
+\newtcolorbox{keybox}{
+  enhanced, colframe=crimson, colback=white, boxrule=1pt, arc=2pt,
+  left=10pt, right=10pt, top=6pt, bottom=6pt, halign=center}
+
+\newenvironment{pf}{\par\smallskip\noindent{\small\itshape Proof.}\ \small}{\hfill$\square$\par}
+
+% ---------------------------------------------------------------
+% 발표 흐름 로드맵 (각 Part 시작마다 현재 단계 강조)
+% ---------------------------------------------------------------
+\newcommand{\roadnode}[5]{% #1 index, #2 name, #3 title, #4 sub, #5 current
+  \ifnum#1=#5\relax
+    \tikzset{rn/.style={draw=crimson, fill=crimson, text=white, line width=1pt}}%
+  \else\ifnum#1<#5\relax
+    \tikzset{rn/.style={draw=navy, fill=navy!8, text=navy}}%
+  \else
+    \tikzset{rn/.style={draw=mute, fill=white, text=mute}}%
+  \fi\fi
+  \node[rn, rounded corners=3pt, minimum width=2.4cm, minimum height=1.55cm,
+        text width=2.25cm, align=center, font=\small]
+    (#2) at ({(#1-3)*2.8cm},0)
+    {{\scriptsize Part #1}\\[1pt]\textbf{#3}\\[2pt]{\scriptsize #4}};}
+\newcommand{\roadmap}[1]{%
+  \begin{center}
+  \begin{tikzpicture}
+    \roadnode{1}{a}{고전역학}{$(x,p)$,\ $H$,\ $\{\cdot,\cdot\}$}{#1}
+    \roadnode{2}{b}{양자역학의 무대}{$L^2$,\ Hermitian}{#1}
+    \roadnode{3}{c}{양자화 규칙}{$\hat x,\hat p$,\ $[\cdot,\cdot]$}{#1}
+    \roadnode{4}{d}{예제}{$\hat H\varphi=E\varphi$}{#1}
+    \roadnode{5}{e}{정리}{고전 $\leftrightarrow$ 양자}{#1}
+    \foreach \u/\v in {a/b,b/c,c/d,d/e}
+      \draw[-{Stealth[length=5pt]}, line width=0.9pt, color=slate] (\u.east) -- (\v.west);
+  \end{tikzpicture}
+  \end{center}}
+
+\newcommand{\partframe}[3]{% #1 index, #2 title, #3 one-line question
+  \begin{frame}[plain]
+    \vfill
+    \roadmap{#1}
+    \vskip14pt
+    \begin{center}
+      {\color{crimson}\small Part #1}\\[3pt]
+      {\color{navy}\LARGE\bfseries #2}\\[10pt]
+      {\color{slate}#3}
+    \end{center}
+    \vfill
+  \end{frame}}
+
+% ---------------------------------------------------------------
+\title{Quantization}
+\subtitle{양자화: 고전역학의 구조를 operator 대수로 옮기기}
+\author{김천사}
+\institute{응용수학과}
+\date{}
+
+\begin{document}
+
+% ===============================================================
+\begin{frame}[plain]
+  \vfill
+  {\usebeamercolor[fg]{title}\usebeamerfont{title}\inserttitle\par}
+  \vskip6pt
+  {\color{slate}\large\insertsubtitle\par}
+  \vskip24pt
+  {\color{ink}\insertauthor\par}
+  {\color{slate}\small\insertinstitute\par}
+  \vfill
+\end{frame}
+
+% ===============================================================
+\begin{frame}{Motivation: 왜 ``양자화''인가}
+  \begin{columns}[T]
+    \begin{column}{0.52\textwidth}
+      \begin{itemize}\setlength\itemsep{6pt}
+        \item 고전역학: 진동하는 입자의 에너지는 \textbf{연속적인 값}을 가질 수 있다.
+        \item 실험: 수소 원자가 내는 빛의 spectrum은 \textbf{띄엄띄엄한 선}으로 나타난다.
+        \item 즉, 원자 속 에너지는 특정한 값들만 허용된다.
+      \end{itemize}
+      \vskip10pt
+      \begin{keybox}
+        \textbf{Question.}\ 어떤 수학적 구조가 \\
+        ``허용되는 값이 이산적''이라는 사실을 만들어내는가?
+      \end{keybox}
+    \end{column}
+    \begin{column}{0.44\textwidth}
+      \centering
+      \begin{tikzpicture}
+        \node[font=\small\bfseries, color=slate] at (1.6,3.55) {Classical};
+        \fill[navy!25] (0.9,0) rectangle (2.3,3.2);
+        \draw[navy, line width=0.8pt] (0.9,0) rectangle (2.3,3.2);
+        \node[font=\scriptsize, color=slate] at (1.6,-0.3) {$E\in[0,\infty)$};
+        \node[font=\small\bfseries, color=slate] at (4.4,3.55) {Quantum};
+        \foreach \n in {1,2,3,4} {
+          \pgfmathsetmacro{\y}{0.19*\n*\n}
+          \draw[crimson, line width=1.2pt] (3.7,\y) -- (5.1,\y);
+          \node[font=\scriptsize, anchor=west, color=crimson] at (5.15,\y) {$E_{\n}$};
+        }
+        \node[font=\scriptsize, color=slate] at (4.4,-0.3) {$E\in\{E_1,E_2,\dots\}$};
+        \draw[-{Stealth}, slate] (0.5,0) -- (0.5,3.3) node[above, font=\scriptsize] {$E$};
+      \end{tikzpicture}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ===============================================================
+\begin{frame}{Overview}
+  \roadmap{6}
+  \vskip8pt
+  \begin{keybox}
+    \textbf{Main idea}\\[4pt]
+    \renewcommand{\arraystretch}{1.4}
+    \begin{tabular}{rcl}
+      물리량: 함수 $f(x,p)$ & $\longmapsto$ & operator $\hat f$ \\
+      구조: $\{\cdot,\cdot\}$ & $\longmapsto$ & $\tfrac{1}{i\hbar}[\cdot,\cdot]$ \\
+      측정값: $f(x,p)$ & $\longmapsto$ & $\hat f$의 \textbf{spectrum}
+    \end{tabular}
+  \end{keybox}
+  \vskip4pt
+  \begin{center}\small\color{slate}
+    마지막 Part 4에서, 이 대응을 적용하면 에너지가 실제로 이산적이 됨을 증명한다.
+  \end{center}
+\end{frame}
+
+% ===============================================================
+\section{고전역학}
+\partframe{1}{고전역학}{상태와 물리량, 그리고 그 사이의 구조}
+
+\begin{frame}{상태와 Hamiltonian}
+  \begin{definition}{Phase space, Hamiltonian}{phase}
+    질량 $m$, potential $V$ 속의 1차원 입자에 대해
+    \begin{itemize}
+      \item \textbf{상태}: phase space의 점 $(x,p)\in\mathbb R^2$ \quad (위치, 운동량)
+      \item \textbf{물리량}: phase space 위의 함수 $f(x,p)$
+      \item \textbf{Hamiltonian} (전체 에너지): \quad $H(x,p)=\dfrac{p^2}{2m}+V(x)$
+    \end{itemize}
+  \end{definition}
+  \begin{postulate}{Hamilton's equations}{ham}
+    \[
+      \dot x=\frac{\partial H}{\partial p},\qquad
+      \dot p=-\frac{\partial H}{\partial x}.
+    \]
+  \end{postulate}
+  \begin{remarkbox}
+    상태가 정해지면 모든 물리량의 값이 \textbf{확정적으로} 정해진다: $f$의 값은 $f(x,p)$.
+  \end{remarkbox}
+\end{frame}
+
+\begin{frame}{Poisson bracket: 고전역학의 대수 구조}
+  \begin{definition}{Poisson bracket}{pb}
+    \[
+      \{f,g\}=\frac{\partial f}{\partial x}\frac{\partial g}{\partial p}
+             -\frac{\partial f}{\partial p}\frac{\partial g}{\partial x}.
+    \]
+  \end{definition}
+  \begin{proposition}{}{pbprop}
+    (i)\ \ $\{x,p\}=1$ \qquad
+    (ii)\ \ 모든 물리량 $f$에 대해 \ $\dfrac{df}{dt}=\{f,H\}$.
+  \end{proposition}
+  \begin{pf}
+    (i) 정의에 대입. \ (ii) chain rule과 Hamilton's equations:
+    $\dfrac{df}{dt}=\dfrac{\partial f}{\partial x}\dot x+\dfrac{\partial f}{\partial p}\dot p
+    =\dfrac{\partial f}{\partial x}\dfrac{\partial H}{\partial p}-\dfrac{\partial f}{\partial p}\dfrac{\partial H}{\partial x}.$
+  \end{pf}
+  \begin{remarkbox}[Point]
+    시간 발전은 $\{\cdot,H\}$로, 기본 구조는 $\{x,p\}=1$로 요약된다.
+    양자화는 \textbf{이 두 식을 보존하도록} 옮기는 것이다.
+  \end{remarkbox}
+\end{frame}
+
+% ===============================================================
+\section{양자역학의 무대}
+\partframe{2}{양자역학의 무대}{점 대신 함수, 함수 대신 operator}
+
+\begin{frame}{상태 = wave function}
+  \begin{definition}{Inner product on $L^2(\mathbb R)$}{ip}
+    \[
+      \langle \varphi,\psi\rangle=\int_{-\infty}^{\infty}\overline{\varphi(x)}\,\psi(x)\,dx,
+      \qquad \|\psi\|^2=\langle\psi,\psi\rangle .
+    \]
+    (첫 번째 자리에 대해 conjugate-linear)
+  \end{definition}
+  \begin{postulate}{State, Born rule}{state}
+    \begin{itemize}
+      \item 입자의 상태는 $\|\psi\|=1$인 \textbf{wave function} $\psi(\cdot,t)\in L^2(\mathbb R)$이다.
+      \item $|\psi(x,t)|^2$는 위치의 \textbf{probability density}이다:
+        \ $P(a\le x\le b)=\displaystyle\int_a^b|\psi(x,t)|^2\,dx$.
+    \end{itemize}
+  \end{postulate}
+  \begin{remarkbox}
+    고전역학과 달리 상태는 위치를 \textbf{확률분포}로만 알려준다.
+    $\mathbb R^2$의 점 $\;\longrightarrow\;$ 무한차원 Hilbert space의 단위벡터.
+  \end{remarkbox}
+\end{frame}
+
+\begin{frame}{물리량 = operator}
+  \begin{postulate}{Observable}{obs}
+    각 물리량 $A$에는 $L^2$ 위의 linear operator $\hat A$가 대응하고,
+    상태 $\psi$에서 $A$를 측정한 값의 평균 (\textbf{expectation value})은
+    \[
+      \langle A\rangle_\psi=\langle\psi,\hat A\psi\rangle .
+    \]
+  \end{postulate}
+  \vskip2pt
+  측정값의 평균은 실수여야 한다. 따라서 다음 질문이 자연스럽다:
+  \begin{center}
+    \emph{모든 $\psi$에 대해 $\langle\psi,\hat A\psi\rangle\in\mathbb R$이려면 $\hat A$는 어떤 operator여야 하는가?}
+  \end{center}
+  \begin{definition}{Hermitian operator}{herm}
+    모든 $\varphi,\psi$에 대해 $\langle\varphi,\hat A\psi\rangle=\langle\hat A\varphi,\psi\rangle$이면
+    $\hat A$를 \textbf{Hermitian}이라 한다.
+  \end{definition}
+\end{frame}
+
+\begin{frame}{관측량은 Hermitian이다}
+  \begin{theorem}{}{realherm}
+    $\hat A$가 complex Hilbert space 위의 linear operator일 때,
+    \[
+      \langle\psi,\hat A\psi\rangle\in\mathbb R\ \ \forall\psi
+      \quad\Longleftrightarrow\quad
+      \hat A \text{ is Hermitian.}
+    \]
+  \end{theorem}
+  \begin{pf}
+    ($\Leftarrow$) $\langle\psi,\hat A\psi\rangle=\langle\hat A\psi,\psi\rangle=\overline{\langle\psi,\hat A\psi\rangle}$.
+    \ ($\Rightarrow$) $q(\psi)=\langle\psi,\hat A\psi\rangle$, $a=\langle\varphi,\hat A\chi\rangle$, $b=\langle\chi,\hat A\varphi\rangle$라 하면
+    \[
+      q(\varphi+\chi)-q(\varphi)-q(\chi)=a+b\in\mathbb R,\qquad
+      q(\varphi+i\chi)-q(\varphi)-q(\chi)=i(a-b)\in\mathbb R .
+    \]
+    따라서 $\operatorname{Im}a=-\operatorname{Im}b$, $\operatorname{Re}a=\operatorname{Re}b$, 즉 $a=\bar b=\langle\hat A\varphi,\chi\rangle$.
+  \end{pf}
+  \begin{corollary}{}{eig}
+    Hermitian operator의 eigenvalue는 실수이고, 서로 다른 eigenvalue의 eigenvector는 직교한다.
+    $\Rightarrow$ \textbf{측정 가능한 값 = $\hat A$의 eigenvalue (spectrum)}.
+  \end{corollary}
+\end{frame}
+
+% ===============================================================
+\section{양자화 규칙}
+\partframe{3}{양자화 규칙}{$x$와 $p$에 어떤 operator를 대응시킬 것인가}
+
+\begin{frame}{Position operator와 plane wave}
+  \begin{columns}[T]
+    \begin{column}{0.49\textwidth}
+      \begin{definition}{Position operator}{xop}
+        \[(\hat x\psi)(x)=x\,\psi(x)\]
+        (곱셈 operator). 이때
+        \[\langle x\rangle_\psi=\int x\,|\psi(x)|^2\,dx,\]
+        Born rule과 일치한다.
+      \end{definition}
+    \end{column}
+    \begin{column}{0.49\textwidth}
+      \begin{postulate}{de Broglie relation}{debroglie}
+        Plane wave
+        \[\psi(x,t)=e^{i(kx-\omega t)}\]
+        ($k$: wave number, $\omega$: angular frequency)는 운동량과 에너지가
+        \[p=\hbar k,\qquad E=\hbar\omega\]
+        인 상태를 나타낸다.
+      \end{postulate}
+    \end{column}
+  \end{columns}
+  \vskip4pt
+  \begin{remarkbox}[Idea]
+    plane wave에 $-i\hbar\,\partial_x$를 작용하면 $\hbar k=p$가 곱해진다:
+    $-i\hbar\,\partial_x e^{ikx}=\hbar k\,e^{ikx}$.
+    그러면 일반적인 $\psi$에서는 어떻게 될까? $\Rightarrow$ \textbf{Fourier transform}.
+  \end{remarkbox}
+\end{frame}
+
+\begin{frame}{Momentum operator: Fourier 공간에서의 곱셈}
+  일반적인 wave function은 plane wave의 중첩이다:
+  \[
+    \psi(x)=\frac{1}{\sqrt{2\pi}}\int_{-\infty}^{\infty}\hat\psi(k)\,e^{ikx}\,dk .
+  \]
+  \begin{proposition}{Momentum operator}{pop}
+    $\hat p=-i\hbar\,\dfrac{\partial}{\partial x}$ 로 정의하면
+    \[
+      \hat p\,\psi(x)=\frac{1}{\sqrt{2\pi}}\int\hbar k\,\hat\psi(k)\,e^{ikx}\,dk,
+      \qquad\text{즉}\qquad
+      \hat p=\mathcal F^{-1}\circ M_{\hbar k}\circ\mathcal F .
+    \]
+  \end{proposition}
+  \begin{pf}
+    적분 안으로 미분을 넣으면 각 plane wave $e^{ikx}$에 $\hbar k$가 곱해진다.
+  \end{pf}
+  \begin{remarkbox}[Symmetry]
+    $\hat x$는 $x$-공간에서, $\hat p$는 $k$-공간에서 곱셈 operator.
+    Plancherel에 의해 $\langle p\rangle_\psi=\int\hbar k\,|\hat\psi(k)|^2dk$:
+    운동량의 확률분포는 $|\hat\psi(k)|^2$.
+  \end{remarkbox}
+\end{frame}
+
+\begin{frame}{Canonical commutation relation}
+  \begin{definition}{Commutator}{comm}
+    $[\hat A,\hat B]=\hat A\hat B-\hat B\hat A$.
+  \end{definition}
+  \begin{theorem}{Canonical commutation relation}{ccr}
+    \[
+      [\hat x,\hat p]=i\hbar\,I .
+    \]
+  \end{theorem}
+  \begin{pf}
+    $[\hat x,\hat p]\psi
+      = x(-i\hbar\psi')-(-i\hbar)(x\psi)'
+      = -i\hbar x\psi'+i\hbar\psi+i\hbar x\psi'
+      = i\hbar\psi .$
+  \end{pf}
+  \begin{remarkbox}[Why infinite dimensions?]
+    $n\times n$ 행렬 $X,P$에 대해서는 불가능하다:
+    $\operatorname{tr}[X,P]=0$이지만 $\operatorname{tr}(i\hbar I_n)=i\hbar n\neq0$.
+    그래서 무대가 무한차원 $L^2$이고, $\hat x,\hat p$는 unbounded operator가 된다.
+  \end{remarkbox}
+\end{frame}
+
+\begin{frame}{Dirac의 양자화 규칙}
+  \begin{definition}{Canonical quantization}{dirac}
+    고전 물리량 $f\mapsto\hat f$를 다음을 만족하도록 대응시킨다:
+    \[
+      x\mapsto\hat x,\qquad p\mapsto\hat p,\qquad
+      \{f,g\}\ \longmapsto\ \frac{1}{i\hbar}\,[\hat f,\hat g].
+    \]
+  \end{definition}
+  \vskip2pt
+  \begin{center}
+  \renewcommand{\arraystretch}{1.5}
+  \begin{tabular}{@{}lcc@{}}
+    \toprule
+    & \textbf{Classical} & \textbf{Quantum} \\
+    \midrule
+    기본 구조 & $\{x,p\}=1$ & $\tfrac{1}{i\hbar}[\hat x,\hat p]=I$ \quad (Theorem~\ref{thm:ccr}) \\
+    시간 발전 & $\dfrac{df}{dt}=\{f,H\}$ & $\dfrac{d\hat A}{dt}=\dfrac{1}{i\hbar}[\hat A,\hat H]$ \quad (Heisenberg) \\
+    \bottomrule
+  \end{tabular}
+  \end{center}
+  \vskip2pt
+  \begin{remarkbox}[Point]
+    Part 1의 두 식이 그대로 옮겨진다. 이것이 \textbf{canonical} quantization이라는 이름의 이유.
+  \end{remarkbox}
+\end{frame}
+
+\begin{frame}{Hamiltonian과 Schrödinger equation}
+  고전 Hamiltonian에 $x\mapsto\hat x$, $p\mapsto\hat p$를 대입하면
+  \[
+    H(x,p)=\frac{p^2}{2m}+V(x)
+    \quad\longmapsto\quad
+    \hat H=-\frac{\hbar^2}{2m}\frac{\partial^2}{\partial x^2}+V(x).
+  \]
+  \begin{postulate}{Schrödinger equation}{schr}
+    \[
+      i\hbar\,\frac{\partial\psi}{\partial t}=\hat H\psi .
+    \]
+  \end{postulate}
+  \begin{proposition}{Stationary states}{stat}
+    $\psi(x,t)=\varphi(x)\,e^{-iEt/\hbar}$가 해 $\iff$ \ $\hat H\varphi=E\varphi$
+    \quad (\textbf{eigenvalue problem}).
+  \end{proposition}
+  \begin{remarkbox}
+    plane wave에서 $i\hbar\,\partial_t$는 $E=\hbar\omega$를 곱하므로 heuristic하게는 ``$\hat E=\hat H$''.
+    엄밀하게는 시간은 observable이 아니므로 위 식을 공준으로 둔다.
+  \end{remarkbox}
+\end{frame}
+
+% ===============================================================
+\section{예제: 상자 속 입자}
+\partframe{4}{예제: 상자 속 입자}{$\hat H$의 spectrum을 직접 계산해 보자}
+
+\begin{frame}{Particle in a box}
+  \begin{example}{Infinite square well}{box}
+    $V=0$ on $(0,L)$, 바깥에서는 $V=\infty$. 그러면 stationary state는
+    \[
+      -\frac{\hbar^2}{2m}\varphi''=E\varphi\ \ \text{on }(0,L),\qquad
+      \varphi(0)=\varphi(L)=0
+    \]
+    를 만족한다. (Sturm--Liouville eigenvalue problem)
+  \end{example}
+  \begin{theorem}{Energy quantization}{quant}
+    nontrivial solution은 다음 경우에만 존재한다:
+    \[
+      E_n=\frac{n^2\pi^2\hbar^2}{2mL^2},\qquad
+      \varphi_n(x)=\sqrt{\tfrac{2}{L}}\,\sin\frac{n\pi x}{L},\qquad n=1,2,3,\dots
+    \]
+  \end{theorem}
+\end{frame}
+
+\begin{frame}{Proof와 그림}
+  \begin{columns}[T]
+    \begin{column}{0.55\textwidth}
+      \begin{pf}
+        \textbf{Step 1.} $E>0$:\ 부분적분과 경계조건으로
+        \[
+          E\|\varphi\|^2=\langle\varphi,\hat H\varphi\rangle
+          =\frac{\hbar^2}{2m}\int_0^L|\varphi'|^2dx>0 .
+        \]
+        \textbf{Step 2.} $k=\sqrt{2mE}/\hbar$라 하면
+        $\varphi=A\sin kx+B\cos kx$.\\
+        $\varphi(0)=0\Rightarrow B=0$.\\
+        $\varphi(L)=0\Rightarrow\sin kL=0\Rightarrow k=\dfrac{n\pi}{L}$.\\[2pt]
+        \textbf{Step 3.} $\|\varphi\|=1$에서 $A=\sqrt{2/L}$.
+      \end{pf}
+      \vskip4pt
+      \begin{remarkbox}[Point]
+        이산성의 원인은 \textbf{경계조건}이다.
+        미분방정식만으로는 모든 $E>0$이 가능하다.
+      \end{remarkbox}
+    \end{column}
+    \begin{column}{0.42\textwidth}
+      \centering
+      \begin{tikzpicture}
+        \begin{axis}[
+          width=6.2cm, height=6.6cm,
+          xmin=-0.08, xmax=1.08, ymin=0, ymax=19,
+          axis lines=left, xtick={0,1}, xticklabels={$0$,$L$},
+          ytick=\empty, ylabel={$E$}, ylabel style={rotate=-90},
+          tick label style={font=\scriptsize}, label style={font=\small},
+          clip=false]
+          \addplot[slate, line width=1pt] coordinates {(0,0) (0,18.5)};
+          \addplot[slate, line width=1pt] coordinates {(1,0) (1,18.5)};
+          \addplot[mute, dashed, domain=0:1] {1};
+          \addplot[crimson, line width=1pt, domain=0:1, samples=80] {1 + 0.9*sin(deg(1*pi*x))};
+          \node[font=\scriptsize, text=crimson, anchor=west] at (axis cs:1.03,1) {$E_1$};
+          \addplot[mute, dashed, domain=0:1] {4};
+          \addplot[crimson, line width=1pt, domain=0:1, samples=80] {4 + 0.9*sin(deg(2*pi*x))};
+          \node[font=\scriptsize, text=crimson, anchor=west] at (axis cs:1.03,4) {$E_2$};
+          \addplot[mute, dashed, domain=0:1] {9};
+          \addplot[crimson, line width=1pt, domain=0:1, samples=80] {9 + 0.9*sin(deg(3*pi*x))};
+          \node[font=\scriptsize, text=crimson, anchor=west] at (axis cs:1.03,9) {$E_3$};
+          \addplot[mute, dashed, domain=0:1] {16};
+          \addplot[crimson, line width=1pt, domain=0:1, samples=80] {16 + 0.9*sin(deg(4*pi*x))};
+          \node[font=\scriptsize, text=crimson, anchor=west] at (axis cs:1.03,16) {$E_4$};
+        \end{axis}
+      \end{tikzpicture}
+      \\[-2pt]
+      {\scriptsize\color{slate} $E_n\propto n^2$,\ \ $\varphi_n$은 $n-1$개의 node}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ===============================================================
+\section{정리}
+\partframe{5}{정리}{처음 질문으로 돌아가기}
+
+\begin{frame}{Summary: 고전 $\leftrightarrow$ 양자}
+  \begin{center}
+  \renewcommand{\arraystretch}{1.35}
+  \begin{tabular}{@{}lll@{}}
+    \toprule
+    & \textbf{Classical mechanics} & \textbf{Quantum mechanics} \\
+    \midrule
+    상태 & $(x,p)\in\mathbb R^2$ & $\psi\in L^2(\mathbb R)$,\ $\|\psi\|=1$ \\
+    물리량 & 함수 $f(x,p)$ & Hermitian operator $\hat A$ \\
+    측정값 & $f(x,p)$ (확정적) & $\hat A$의 eigenvalue (확률적) \\
+    대수 구조 & $\{x,p\}=1$ & $[\hat x,\hat p]=i\hbar$ \\
+    시간 발전 & Hamilton's equations & Schrödinger equation \\
+    \bottomrule
+  \end{tabular}
+  \end{center}
+  \vskip6pt
+  \begin{keybox}
+    \textbf{Answer.}\ 물리량을 operator로 바꾸면 측정값은 그 \textbf{spectrum}이 되고,\\
+    경계조건이 있는 문제에서는 spectrum이 \textbf{이산적}이다. \ $\Rightarrow$ ``양자화''
+  \end{keybox}
+\end{frame}
+
+\begin{frame}{Further remarks (수학적 여담)}
+  \begin{remarkbox}[1. Domain.]
+    $\hat p=-i\hbar\,\partial_x$는 unbounded라 $L^2$ 전체에서 정의되지 않는다.
+    dense domain 위에서 정의하고, spectral theorem을 쓰려면 Hermitian(symmetric)보다 강한
+    \textbf{self-adjoint} 조건이 필요하다.
+  \end{remarkbox}
+  \begin{remarkbox}[2. Uniqueness.]
+    \textbf{Stone--von Neumann theorem}: CCR의 (Weyl 형태) irreducible representation은
+    unitary equivalence를 제외하면 유일하다. 즉 Schrödinger representation $(\hat x,\hat p)$는 사실상 유일한 선택이다.
+  \end{remarkbox}
+  \begin{remarkbox}[3. Limitation.]
+    \textbf{Groenewold--van Hove theorem}: 모든 다항식 $f(x,p)$에 대해
+    $\{f,g\}\mapsto\frac{1}{i\hbar}[\hat f,\hat g]$를 정확히 만족하는 대응은 존재하지 않는다.
+    Dirac 규칙은 $\hbar\to0$ 극한에서만 성립하는 원리이다.
+  \end{remarkbox}
+\end{frame}
+
+\begin{frame}{References}
+  \small
+  \begin{itemize}\setlength\itemsep{6pt}
+    \item P.\,A.\,M. Dirac, \emph{The Principles of Quantum Mechanics}, 4th ed., Oxford University Press, 1958.
+    \item D.\,J. Griffiths and D.\,F. Schroeter, \emph{Introduction to Quantum Mechanics}, 3rd ed., Cambridge University Press, 2018.
+    \item B.\,C. Hall, \emph{Quantum Theory for Mathematicians}, Graduate Texts in Mathematics 267, Springer, 2013.
+  \end{itemize}
+  \vfill
+  \begin{center}
+    {\color{navy}\Large\bfseries Thank you}\\[4pt]
+    {\color{slate}Questions?}
+  \end{center}
+  \vfill
+\end{frame}
+
+\end{document}
