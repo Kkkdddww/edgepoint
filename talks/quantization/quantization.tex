@@ -13,10 +13,10 @@
 % ---------------------------------------------------------------
 % Packages
 % ---------------------------------------------------------------
-\usepackage{amsmath,amssymb,mathtools,physics}
+\usepackage{amsmath,amssymb,mathtools}
 \usepackage{booktabs}
 \usepackage{tikz}
-\usetikzlibrary{arrows.meta,positioning,calc}
+\usetikzlibrary{arrows.meta,calc,decorations.pathreplacing}
 \usepackage{pgfplots}
 \pgfplotsset{compat=1.17}
 \usepackage[most]{tcolorbox}
@@ -33,7 +33,7 @@
 \definecolor{paper}{HTML}{F4F6FA}
 
 % ---------------------------------------------------------------
-% Beamer look: 논문 발표 스타일 (흰 배경, 상단 진행 표시줄)
+% Beamer look
 % ---------------------------------------------------------------
 \setbeamertemplate{navigation symbols}{}
 \setbeamercolor{normal text}{fg=ink}
@@ -43,9 +43,8 @@
 \setbeamerfont{title}{series=\bfseries,size=\huge}
 \setbeamercolor{structure}{fg=navy}
 \setbeamertemplate{itemize items}{\small\raise0.15ex\hbox{$\blacktriangleright$}}
-\setbeamertemplate{enumerate items}[default]
 
-% 상단: 발표 흐름 (현재 단계 강조, 지난 단계 진하게, 남은 단계 흐리게)
+% 상단: 발표 흐름 (현재 단계 강조)
 \newcommand{\navitem}[2]{%
   \ifnum\value{section}=#1\relax
     {\color{crimson}\bfseries #2}%
@@ -59,9 +58,9 @@
   \vskip6pt
   \hbox to\paperwidth{\hfil\footnotesize
     \navitem{1}{고전역학}\navsep
-    \navitem{2}{양자역학의 무대}\navsep
+    \navitem{2}{전자는 파동}\navsep
     \navitem{3}{양자화 규칙}\navsep
-    \navitem{4}{예제: 상자 속 입자}\navsep
+    \navitem{4}{갇힌 파동}\navsep
     \navitem{5}{정리}\hfil}%
 }
 \setbeamertemplate{footline}{%
@@ -74,38 +73,32 @@
 % ---------------------------------------------------------------
 \tcbset{
   thmbase/.style={
-    enhanced, breakable=false, sharp corners=south,
+    enhanced, sharp corners=south,
     boxrule=0.6pt, left=6pt, right=6pt, top=4pt, bottom=4pt,
     fonttitle=\bfseries\small, coltitle=white,
     separator sign none, description delimiters parenthesis,
-    description font=\mdseries,
+    description font=\mdseries, halign=flush left,
     before skip=4pt, after skip=6pt},
 }
 \newtcbtheorem[number within=section]{definition}{Definition}
   {thmbase, colframe=navy, colback=navy!4}{def}
 \newtcbtheorem[use counter from=definition]{theorem}{Theorem}
   {thmbase, colframe=crimson, colback=crimson!4}{thm}
-\newtcbtheorem[use counter from=definition]{proposition}{Proposition}
-  {thmbase, colframe=crimson, colback=crimson!4}{prop}
-\newtcbtheorem[use counter from=definition]{corollary}{Corollary}
-  {thmbase, colframe=crimson, colback=crimson!4}{cor}
 \newtcbtheorem[use counter from=definition]{example}{Example}
   {thmbase, colframe=teal, colback=teal!4}{ex}
 
 \newtcolorbox{remarkbox}[1][Remark]{
   enhanced, frame hidden, colback=paper, sharp corners,
   left=6pt, right=6pt, top=4pt, bottom=4pt, before skip=4pt, after skip=4pt,
-  fontupper=\small,
+  fontupper=\small, halign=flush left,
   title={#1}, attach title to upper={\ \ }, fonttitle=\bfseries\small, coltitle=slate}
 
 \newtcolorbox{keybox}{
   enhanced, colframe=crimson, colback=white, boxrule=1pt, arc=2pt,
-  left=10pt, right=10pt, top=6pt, bottom=6pt, halign=center}
-
-\newenvironment{pf}{\par\smallskip\noindent{\small\itshape Proof.}\ \small}{\hfill$\square$\par}
+  left=10pt, right=10pt, top=6pt, bottom=6pt, halign=flush center}
 
 % ---------------------------------------------------------------
-% 발표 흐름 로드맵 (각 Part 시작마다 현재 단계 강조)
+% 발표 흐름 로드맵
 % ---------------------------------------------------------------
 \newcommand{\roadnode}[5]{% #1 index, #2 name, #3 title, #4 sub, #5 current
   \ifnum#1=#5\relax
@@ -122,17 +115,17 @@
 \newcommand{\roadmap}[1]{%
   \begin{center}
   \begin{tikzpicture}
-    \roadnode{1}{a}{고전역학}{$(x,p)$,\ $H$,\ $\{\cdot,\cdot\}$}{#1}
-    \roadnode{2}{b}{양자역학의 무대}{확률·중첩·측정}{#1}
-    \roadnode{3}{c}{양자화 규칙}{$\hat x,\hat p$,\ $[\cdot,\cdot]$}{#1}
-    \roadnode{4}{d}{예제}{$\hat H\varphi=E\varphi$}{#1}
+    \roadnode{1}{a}{고전역학}{입자 $=$ 점}{#1}
+    \roadnode{2}{b}{전자는 파동}{$\psi$,\ $|\psi|^2$}{#1}
+    \roadnode{3}{c}{양자화 규칙}{물리량 $\to$ operator}{#1}
+    \roadnode{4}{d}{갇힌 파동}{띄엄띄엄한 에너지}{#1}
     \roadnode{5}{e}{정리}{고전 $\leftrightarrow$ 양자}{#1}
     \foreach \u/\v in {a/b,b/c,c/d,d/e}
       \draw[-{Stealth[length=5pt]}, line width=0.9pt, color=slate] (\u.east) -- (\v.west);
   \end{tikzpicture}
   \end{center}}
 
-\newcommand{\partframe}[3]{% #1 index, #2 title, #3 one-line question
+\newcommand{\partframe}[3]{%
   \begin{frame}[plain]
     \vfill
     \roadmap{#1}
@@ -145,9 +138,22 @@
     \vfill
   \end{frame}}
 
+% 스펙트럼 띠: 400--700 nm
+\newcommand{\rainbowbar}[2]{% #1 width (cm), #2 height (cm)
+  \foreach \l in {400,403,...,697} {
+    \definecolor{wl}{wave}{\l}
+    \fill[wl] ({(\l-400)/300*#1},0) rectangle ({(\l+3-400)/300*#1},#2);
+  }}
+\newcommand{\hlines}[2]{% #1 width, #2 height : 수소 Balmer 선
+  \fill[ink] (0,0) rectangle (#1,#2);
+  \foreach \l in {410,434,486,656} {
+    \definecolor{wl}{wave}{\l}
+    \fill[wl] ({(\l-400)/300*#1-0.035},0) rectangle ({(\l-400)/300*#1+0.035},#2);
+  }}
+
 % ---------------------------------------------------------------
 \title{Quantization}
-\subtitle{양자화: 고전역학의 구조를 operator 대수로 옮기기}
+\subtitle{왜 원자의 에너지는 띄엄띄엄한가}
 \author{김천사}
 \institute{응용수학과}
 \date{}
@@ -167,164 +173,140 @@
 \end{frame}
 
 % ===============================================================
-\begin{frame}{Motivation: 왜 ``양자화''인가}
-  \begin{columns}[T]
-    \begin{column}{0.52\textwidth}
-      \begin{itemize}\setlength\itemsep{6pt}
-        \item 고전역학: 진동하는 입자의 에너지는 \textbf{연속적인 값}을 가질 수 있다.
-        \item 실험: 수소 원자가 내는 빛의 spectrum은 \textbf{띄엄띄엄한 선}으로 나타난다.
-        \item 즉, 원자 속 에너지는 특정한 값들만 허용된다.
-      \end{itemize}
-      \vskip10pt
-      \begin{keybox}
-        \textbf{Question.}\ 어떤 수학적 구조가 \\
-        ``허용되는 값이 이산적''이라는 사실을 만들어내는가?
-      \end{keybox}
-    \end{column}
-    \begin{column}{0.44\textwidth}
-      \centering
-      \begin{tikzpicture}
-        \node[font=\small\bfseries, color=slate] at (1.6,3.55) {Classical};
-        \fill[navy!25] (0.9,0) rectangle (2.3,3.2);
-        \draw[navy, line width=0.8pt] (0.9,0) rectangle (2.3,3.2);
-        \node[font=\scriptsize, color=slate] at (1.6,-0.3) {$E\in[0,\infty)$};
-        \node[font=\small\bfseries, color=slate] at (4.4,3.55) {Quantum};
-        \foreach \n in {1,2,3,4} {
-          \pgfmathsetmacro{\y}{0.19*\n*\n}
-          \draw[crimson, line width=1.2pt] (3.7,\y) -- (5.1,\y);
-          \node[font=\scriptsize, anchor=west, color=crimson] at (5.15,\y) {$E_{\n}$};
-        }
-        \node[font=\scriptsize, color=slate] at (4.4,-0.3) {$E\in\{E_1,E_2,\dots\}$};
-        \draw[-{Stealth}, slate] (0.5,0) -- (0.5,3.3) node[above, font=\scriptsize] {$E$};
-      \end{tikzpicture}
-    \end{column}
-  \end{columns}
+\begin{frame}{Motivation: 수소가 내는 빛}
+  \begin{center}
+  \begin{tikzpicture}
+    \node[font=\small\bfseries, color=slate, anchor=east] at (-0.2,1.95) {햇빛};
+    \begin{scope}[yshift=1.6cm] \rainbowbar{10}{0.7} \end{scope}
+    \node[font=\scriptsize, color=slate, anchor=west] at (10.15,1.95) {연속};
+    \node[font=\small\bfseries, color=slate, anchor=east] at (-0.2,0.35) {수소};
+    \hlines{10}{0.7}
+    \node[font=\scriptsize, color=slate, anchor=west] at (10.15,0.35) {띄엄띄엄};
+    \foreach \l/\a in {410/north east,434/north west,486/north,656/north}
+      \node[font=\scriptsize, color=slate, anchor=\a] at ({(\l-400)/300*10},-0.04) {\l\,nm};
+  \end{tikzpicture}
+  \end{center}
+  \vskip4pt
+  \begin{itemize}\setlength\itemsep{4pt}
+    \item 빛의 색(파장)은 원자가 잃은 \textbf{에너지}에 대응한다.
+    \item 수소는 \textbf{정해진 몇 가지 색}만 낸다 $\Rightarrow$ 원자 속 전자의 에너지는 \textbf{특정 값들만} 가능하다.
+    \item 고전역학으로는 설명할 수 없다: 고전역학에서 에너지는 아무 값이나 가질 수 있다.
+  \end{itemize}
+  \vskip6pt
+  \begin{keybox}
+    \textbf{Question.}\ 왜 에너지가 \textbf{띄엄띄엄한} 값만 가질까? \quad
+    $\Rightarrow$ 이것이 ``\textbf{양자화} (quantization)''
+  \end{keybox}
 \end{frame}
 
 % ===============================================================
 \begin{frame}{Overview}
   \roadmap{6}
-  \vskip8pt
+  \vskip10pt
   \begin{keybox}
-    \textbf{Main idea}\\[4pt]
-    \renewcommand{\arraystretch}{1.4}
-    \begin{tabular}{rcl}
-      물리량: 함수 $f(x,p)$ & $\longmapsto$ & operator $\hat f$ \\
-      구조: $\{\cdot,\cdot\}$ & $\longmapsto$ & $\tfrac{1}{i\hbar}[\cdot,\cdot]$ \\
-      측정값: $f(x,p)$ & $\longmapsto$ & $\hat f$의 \textbf{spectrum}
-    \end{tabular}
+    \textbf{한 줄 요약}\\[3pt]
+    전자는 \textbf{파동}이고, \textbf{갇힌 파동}은 기타줄처럼 \textbf{특정한 진동만} 할 수 있다.\\
+    그래서 에너지가 띄엄띄엄해진다.
   \end{keybox}
-  \vskip4pt
+  \vskip2pt
   \begin{center}\small\color{slate}
-    마지막 Part 4에서, 이 대응을 적용하면 에너지가 실제로 이산적이 됨을 증명한다.
+    수학적으로는: 물리량을 \textbf{operator}로 바꾸면, 가능한 값은 그 operator의 \textbf{eigenvalue}가 된다.
   \end{center}
 \end{frame}
 
 % ===============================================================
 \section{고전역학}
-\partframe{1}{고전역학}{상태와 물리량, 그리고 그 사이의 구조}
+\partframe{1}{고전역학}{입자는 점이고, 에너지는 아무 값이나 가능하다}
 
-\begin{frame}{상태와 Hamiltonian}
-  \begin{definition}{Phase space, Hamiltonian}{phase}
-    질량 $m$, potential $V$ 속의 1차원 입자에 대해
-    \begin{itemize}
-      \item \textbf{상태}: phase space의 점 $(x,p)\in\mathbb R^2$ \quad (위치, 운동량)
-      \item \textbf{물리량}: phase space 위의 함수 $f(x,p)$
-      \item \textbf{Hamiltonian} (전체 에너지): \quad $H(x,p)=\dfrac{p^2}{2m}+V(x)$
-    \end{itemize}
-  \end{definition}
-  \begin{definition}{Hamiltonian flow}{ham}
-    상태의 시간 발전 $t\mapsto(x(t),p(t))$는
-    \ $\displaystyle\dot x=\frac{\partial H}{\partial p},\ \ \dot p=-\frac{\partial H}{\partial x}$\
-    의 해로 정의한다.
-  \end{definition}
-  \begin{remarkbox}
-    상태가 정해지면 모든 물리량의 값이 \textbf{확정적으로} 정해진다: $f$의 값은 $f(x,p)$.
-  \end{remarkbox}
-\end{frame}
-
-\begin{frame}{Poisson bracket: 고전역학의 대수 구조}
-  \begin{definition}{Poisson bracket}{pb}
-    \[
-      \{f,g\}=\frac{\partial f}{\partial x}\frac{\partial g}{\partial p}
-             -\frac{\partial f}{\partial p}\frac{\partial g}{\partial x}.
-    \]
-  \end{definition}
-  \begin{proposition}{}{pbprop}
-    (i)\ \ $\{x,p\}=1$ \qquad
-    (ii)\ \ 모든 물리량 $f$에 대해 \ $\dfrac{df}{dt}=\{f,H\}$.
-  \end{proposition}
-  \begin{pf}
-    (i) 정의에 대입. \ (ii) chain rule과 Hamilton's equations:
-    $\dfrac{df}{dt}=\dfrac{\partial f}{\partial x}\dot x+\dfrac{\partial f}{\partial p}\dot p
-    =\dfrac{\partial f}{\partial x}\dfrac{\partial H}{\partial p}-\dfrac{\partial f}{\partial p}\dfrac{\partial H}{\partial x}.$
-  \end{pf}
-  \begin{remarkbox}[Point]
-    시간 발전은 $\{\cdot,H\}$로, 기본 구조는 $\{x,p\}=1$로 요약된다.
-    양자화는 \textbf{이 두 식을 보존하도록} 옮기는 것이다.
-  \end{remarkbox}
+\begin{frame}{고전역학: 입자 $=$ 점}
+  \begin{columns}[T]
+    \begin{column}{0.52\textwidth}
+      \begin{definition}{Classical state, energy}{cl}
+        \begin{itemize}
+          \item \textbf{상태}: 위치와 운동량 $(x,p)$ 두 숫자
+          \item \textbf{에너지} (Hamiltonian):
+            \[
+              H(x,p)=\underbrace{\frac{p^2}{2m}}_{\text{운동 에너지}}+\underbrace{V(x)}_{\text{위치 에너지}}
+            \]
+        \end{itemize}
+      \end{definition}
+      \begin{remarkbox}
+        상태를 알면 미래가 정확히 결정된다 (Hamilton's equations
+        $\dot x=\partial H/\partial p,\ \dot p=-\partial H/\partial x$).
+      \end{remarkbox}
+    \end{column}
+    \begin{column}{0.44\textwidth}
+      \centering
+      \begin{tikzpicture}
+        \draw[slate, line width=1pt, domain=-2:2, samples=60, smooth] plot (\x,{0.75*\x*\x});
+        \node[font=\scriptsize, color=slate] at (2.25,3.15) {$V(x)$};
+        \foreach \h/\c in {0.5/navy!40,1.3/navy!60,2.2/navy} {
+          \pgfmathsetmacro{\xx}{sqrt(\h/0.75)}
+          \draw[\c, dashed] (-\xx,\h) -- (\xx,\h);
+          \fill[\c] (\xx,\h+0.13) circle (0.13);
+        }
+        \draw[-{Stealth}, crimson, line width=0.9pt] (-2.4,0.1) -- (-2.4,3.0)
+          node[above, font=\scriptsize] {$E$};
+      \end{tikzpicture}
+      \\[2pt]
+      {\small\color{slate} 그릇 속 구슬: 어느 높이에서든 출발 가능\\ $\Rightarrow$ 에너지는 \textbf{연속적으로} 아무 값}
+    \end{column}
+  \end{columns}
 \end{frame}
 
 % ===============================================================
-\section{양자역학의 무대}
-\partframe{2}{양자역학의 무대}{입자는 어디에 있는가, 그리고 측정이란 무엇인가}
+\section{전자는 파동}
+\partframe{2}{전자는 파동}{전자를 하나씩 쏘면 무슨 일이 일어나는가}
 
-\begin{frame}{출발점: 전자는 파동처럼 퍼지고, 점으로 검출된다}
+\begin{frame}{Double-slit experiment: 점으로 찍히고, 무늬로 쌓인다}
   \begin{columns}[T]
     \begin{column}{0.47\textwidth}
       \centering
       \begin{tikzpicture}[scale=0.95]
-        % source
         \fill[slate] (0,0) circle (0.09);
-        \node[font=\scriptsize, color=slate, below] at (0,-0.15) {electron gun};
-        % waves from source
+        \node[font=\scriptsize, color=slate, below] at (0,-0.15) {electron};
         \foreach \r in {0.35,0.6,0.85} \draw[navy!45] (\r,-0.5) arc (-55:55:{\r*0.6});
-        % wall with two slits
         \fill[slate] (1.5,-1.7) rectangle (1.6,-0.42);
         \fill[slate] (1.5,-0.22) rectangle (1.6,0.22);
         \fill[slate] (1.5,0.42) rectangle (1.6,1.7);
-        % waves after slits
         \foreach \r in {0.35,0.65,0.95,1.25} {
           \draw[navy!40] ({1.6+\r*cos(55)},{0.32-\r*sin(55)}) arc (-55:55:\r);
           \draw[navy!40] ({1.6+\r*cos(55)},{-0.32-\r*sin(55)}) arc (-55:55:\r);
         }
-        % screen
         \draw[ink, line width=1pt] (3.6,-1.7) -- (3.6,1.7);
         \node[font=\scriptsize, color=slate] at (3.6,-1.95) {screen};
-        % detected dots
         \foreach \px/\py in {-0.106/0.115,-0.016/0.024,0.114/0.247,-0.092/-0.673,-0.106/0.153,0.021/-0.232,0.071/-0.15,-0.003/0.823,-0.105/-0.083,-0.092/-0.123,-0.064/-1.036,-0.057/-0.048,0.042/0.05,-0.024/0.953,-0.038/-0.932,-0.084/-1.432,-0.033/-0.793,-0.095/-0.052,-0.114/1.052,-0.066/0.893,-0.073/-0.895,0.072/-0.066,-0.09/0.719,0.078/0.981,0.113/-1.181,-0.05/-0.925,0.006/0.005,0.072/-1.014,0.065/-0.805,0.062/0.025,-0.011/0.039,0.106/0.107,-0.091/1.088,-0.062/-0.185,-0.073/0.05,-0.04/-0.191,-0.019/-0.735,0.101/-0.772,0.013/-0.148,-0.081/-0.837,0.0/0.83,-0.116/-1.031,0.056/-0.799,-0.006/0.163,-0.026/-0.016,0.116/0.021,-0.1/-0.782,-0.01/-0.825,-0.072/-0.081,-0.057/0.015,0.073/0.014,-0.104/0.113,-0.102/0.758,-0.092/-0.113,-0.07/-0.162,0.006/0.261,-0.119/-0.044,-0.048/-0.027,0.102/1.085,-0.108/-0.23,0.003/-0.802,0.109/-0.992,0.056/0.703,-0.081/-0.338,0.098/-0.009,-0.098/-1.153,0.017/-0.835,-0.039/0.077,0.087/0.011,-0.06/-0.909,-0.112/1.193,-0.12/-0.086,0.106/0.072,0.068/0.165,0.006/-1.241,-0.066/0.265,-0.048/0.323,-0.061/-0.079,-0.0/-0.616,0.063/-0.861,-0.066/-0.014,0.077/-0.936,0.095/-0.982,0.061/-0.718,0.103/-0.224,-0.104/0.809,-0.097/-0.752,-0.013/-0.005,0.029/-0.851,-0.061/-0.963,-0.025/0.25,-0.05/1.326,-0.086/-0.904,0.024/-0.947,-0.046/-0.289,-0.02/0.213,-0.119/0.73,0.092/1.025,-0.116/-0.125,0.098/0.165,-0.094/0.068,0.112/-0.03,0.106/-0.969,0.083/-0.889,-0.068/1.053,0.015/1.271,0.081/0.824,-0.047/0.16,-0.114/-0.17,-0.077/0.896,-0.089/-0.086,-0.014/-0.222,0.033/0.033,0.116/1.008,0.1/-0.026,-0.076/-0.579,0.118/0.953,0.064/0.248,0.058/-0.185,0.095/-0.217,0.03/0.285,0.105/-0.08,-0.097/-0.821,-0.057/0.903,0.035/0.199,0.097/0.747,-0.106/-0.301,0.012/0.892,0.075/0.022,-0.048/-1.041,-0.064/-0.877,0.034/0.074,-0.058/1.216,0.099/0.392,-0.094/-1.137,-0.11/-1.146,0.083/-1.242,-0.097/-0.68,-0.043/0.824,-0.058/-0.244,0.087/0.121,-0.072/-1.055,-0.076/-0.027,0.08/-0.017,0.048/-0.692,0.033/-0.005,0.093/1.249,0.092/0.004,0.061/0.101,-0.015/0.774,0.049/-0.987,-0.083/1.1,0.005/-0.808,-0.075/-1.085,-0.024/-0.357,-0.009/0.002,0.053/-0.252,0.031/-0.148,0.029/-0.245,0.068/0.139,0.003/0.131,0.108/0.069,-0.066/-0.099,0.053/-1.005,-0.048/-0.7,0.033/-0.065,-0.117/0.426,-0.086/-0.8,-0.015/0.099,-0.087/-0.754} \fill[crimson] ({3.82+\px},\py) circle (0.022);
-        % intensity curve
         \draw[navy, line width=0.9pt, domain=-1.6:1.6, samples=160, smooth]
           plot ({4.15+0.75*cos(deg(3.2*\x))^2*exp(-(\x/1.1)^2)},\x);
         \node[font=\scriptsize, color=navy] at (4.55,-1.95) {$|\psi|^2$};
       \end{tikzpicture}
     \end{column}
     \begin{column}{0.5\textwidth}
-      \textbf{Double-slit experiment}, 전자를 \textbf{한 개씩} 쏜다:
+      전자를 \textbf{한 개씩} 쏜다:
       \begin{itemize}\setlength\itemsep{4pt}
-        \item 전자 하나는 스크린에 \textbf{점 하나}로 찍힌다. \hfill (입자)
-        \item 수천 개가 쌓이면 \textbf{간섭무늬}가 생긴다. \hfill (파동)
+        \item 하나하나는 스크린에 \textbf{점}으로 찍힌다. \hfill (입자)
+        \item 많이 쌓이면 \textbf{간섭무늬}가 생긴다. \hfill (파동)
         \item 한 전자가 어디 찍힐지는 \textbf{예측할 수 없다}.\\
-              예측 가능한 것은 \textbf{분포}뿐이다.
+              예측 가능한 것은 \textbf{분포}뿐.
       \end{itemize}
     \end{column}
   \end{columns}
   \vskip8pt
   \begin{keybox}
-    전자 하나 $=$ 공간에 퍼진 파동 $\psi(x)$.\quad
+    전자 $=$ 공간에 퍼진 파동 $\psi(x)$ \ (\textbf{wave function}).\quad
     $x$ 근처에서 발견될 확률 $\;\propto\;|\psi(x)|^2$.
   \end{keybox}
 \end{frame}
 
-\begin{frame}{상태는 점이 아니라 퍼져 있는 함수}
+\begin{frame}{상태 $=$ 파동함수}
   \begin{columns}[T]
-    \begin{column}{0.4\textwidth}
+    \begin{column}{0.42\textwidth}
       \centering
       \begin{tikzpicture}
         \node[font=\small\bfseries, color=slate, anchor=west] at (-0.2,2.85) {Classical};
         \draw[-{Stealth}, slate] (-0.2,2.1) -- (3.6,2.1) node[right, font=\scriptsize] {$x$};
         \fill[navy] (1.6,2.1) circle (0.08);
-        \node[font=\scriptsize, color=navy, above] at (1.6,2.17) {$(x_0,p_0)$};
+        \node[font=\scriptsize, color=navy, above] at (1.6,2.17) {점 하나};
         \node[font=\small\bfseries, color=slate, anchor=west] at (-0.2,1.15) {Quantum};
         \draw[-{Stealth}, slate] (-0.2,0) -- (3.6,0) node[right, font=\scriptsize] {$x$};
         \fill[crimson!20, domain=0:3.2, samples=60, smooth]
@@ -333,32 +315,70 @@
           plot (\x,{0.8*exp(-((\x-1.6)/0.55)^2)});
         \node[font=\scriptsize, color=crimson] at (2.7,0.65) {$|\psi(x)|^2$};
       \end{tikzpicture}
-      \\[4pt]
-      {\small\color{slate} 위치가 ``하나''가 아니라\\ ``어디쯤일지의 분포''}
     \end{column}
-    \begin{column}{0.56\textwidth}
-      \textbf{왜 확률 대신 진폭 $\psi$를 쓰는가?}\\[2pt]
-      두 슬릿을 통과하는 진폭을 $\psi_1,\psi_2$라 하면
-      \[
-        |\psi_1+\psi_2|^2=|\psi_1|^2+|\psi_2|^2+\underbrace{2\operatorname{Re}\,\overline{\psi_1}\psi_2}_{\text{간섭항}}.
-      \]
-      \textbf{더해지는 것은 진폭}이다 (확률을 더하면 무늬가 없다).
-      \vskip3pt
-      \begin{itemize}\setlength\itemsep{3pt}
-        \item 상태끼리 더할 수 있다 (\textbf{superposition}) $\Rightarrow$ \textbf{vector space}
-        \item 전체 확률은 1: $\int|\psi|^2dx=1$ $\Rightarrow$ \textbf{길이 1인 벡터}
-        \item 두 상태가 얼마나 닮았는가: $\langle\varphi,\psi\rangle=\int\overline{\varphi}\,\psi\,dx$
-      \end{itemize}
+    \begin{column}{0.54\textwidth}
+      \begin{definition}{Quantum state}{state}
+        입자의 상태는 \textbf{wave function} $\psi(x)$로 나타낸다.
+        \begin{itemize}
+          \item $|\psi(x)|^2$: 위치의 \textbf{probability density}
+          \item 전체 확률은 1: \ $\displaystyle\int|\psi(x)|^2\,dx=1$
+        \end{itemize}
+      \end{definition}
+      \begin{remarkbox}[Superposition]
+        간섭은 파동끼리 \textbf{더해지기} 때문에 생긴다.
+        두 상태 $\psi_1,\psi_2$의 합 $\psi_1+\psi_2$도 상태다.
+      \end{remarkbox}
     \end{column}
   \end{columns}
-  \vskip0pt
-  \begin{definition}{Quantum state}{state}
-    상태 $=$ 길이 1인 함수 $\psi\in L^2(\mathbb R)$.\quad
-    고전역학의 \textbf{점} $(x,p)\in\mathbb R^2$ 대신 \textbf{무한차원 벡터}를 쓴다.
-  \end{definition}
+  \vskip6pt
+  \begin{center}\color{slate}
+    고전: 상태 $=$ 숫자 두 개 $(x,p)$ \qquad$\longrightarrow$\qquad 양자: 상태 $=$ \textbf{함수} $\psi(x)$
+  \end{center}
 \end{frame}
 
-\begin{frame}{측정: 같은 상태에서도 매번 다른 값이 나온다}
+% ===============================================================
+\section{양자화 규칙}
+\partframe{3}{양자화 규칙}{상태가 함수라면, 물리량은 무엇이 되는가}
+
+\begin{frame}{운동량 $=$ 파동이 얼마나 촘촘히 출렁이는가}
+  \begin{columns}[T]
+    \begin{column}{0.44\textwidth}
+      \centering
+      \begin{tikzpicture}
+        \draw[navy, line width=1pt, domain=0:4, samples=120, smooth] plot (\x,{1.9+0.4*sin(deg(1.6*\x))});
+        \node[font=\scriptsize, color=navy, anchor=west] at (4.1,1.9) {긴 파장};
+        \node[font=\scriptsize, color=slate, anchor=west] at (4.1,1.55) {작은 $p$};
+        \draw[crimson, line width=1pt, domain=0:4, samples=200, smooth] plot (\x,{0.4*sin(deg(4.8*\x))});
+        \node[font=\scriptsize, color=crimson, anchor=west] at (4.1,0) {짧은 파장};
+        \node[font=\scriptsize, color=slate, anchor=west] at (4.1,-0.35) {큰 $p$};
+      \end{tikzpicture}
+      \vskip8pt
+      \begin{theorem}{de Broglie, 실험 사실}{db}
+        \[
+          p=\frac{h}{\lambda}=\hbar k \qquad (k=2\pi/\lambda)
+        \]
+      \end{theorem}
+    \end{column}
+    \begin{column}{0.52\textwidth}
+      \textbf{운동량을 파동에서 어떻게 ``읽어낼까''?}\\[2pt]
+      파동 $e^{ikx}$를 미분하면 $k$가 튀어나온다:
+      \[
+        \frac{d}{dx}e^{ikx}=ik\,e^{ikx}.
+      \]
+      미분은 ``얼마나 촘촘히 출렁이는지''를 잰다:
+      \begin{definition}{Quantization rule}{rule}
+        \[
+          x\ \longmapsto\ \hat x=x\cdot(\ ),\qquad
+          p\ \longmapsto\ \hat p=-i\hbar\,\frac{d}{dx}
+        \]
+        이면 \ $\hat p\,e^{ikx}=\hbar k\,e^{ikx}=p\,e^{ikx}$.
+      \end{definition}
+      {\small\color{slate} 물리량이 숫자에서 \textbf{operator}로 바뀐다.}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{측정: 값이 ``확정된'' 상태가 있다}
   \begin{columns}[T]
     \begin{column}{0.5\textwidth}
       \centering
@@ -368,9 +388,7 @@
           \foreach \x/\h in {0.2/0.25,0.5/0.6,0.8/1.1,1.1/1.45,1.4/1.3,1.7/0.85,2.0/0.45,2.3/0.15}
             \fill[navy!70] (\x-0.12,0) rectangle (\x+0.12,\h);
           \draw[slate] (0,0) -- (2.5,0);
-          \draw[crimson, dashed, line width=0.9pt] (1.22,0) -- (1.22,1.65);
-          \node[font=\scriptsize, color=crimson, above] at (1.22,1.62) {평균 $\langle A\rangle$};
-          \node[font=\scriptsize, color=slate] at (1.25,-0.3) {측정값 분포};
+          \node[font=\scriptsize, color=slate] at (1.25,-0.3) {측정할 때마다 다름};
         \end{scope}
         \begin{scope}[xshift=3.1cm]
           \node[font=\small\bfseries, color=slate] at (1.25,2.45) {eigenstate};
@@ -383,188 +401,139 @@
     \end{column}
     \begin{column}{0.47\textwidth}
       \begin{itemize}\setlength\itemsep{5pt}
-        \item 같은 상태를 많이 준비해 측정하면 값이 \textbf{분포}로 나온다.
-        \item 하지만 어떤 상태에서는 값이 \textbf{항상 같다}: 그 물리량이 ``확정된'' 상태.
-        \item 물리량 $A$는 이 정보를 담은 \textbf{operator} $\hat A$:\\
-              ``값 $a$가 확정된 상태'' $\iff$ $\hat A\psi=a\psi$.
+        \item 같은 상태를 여러 번 준비해 측정하면 값이 \textbf{분포}로 나온다.
+        \item 그런데 어떤 상태는 \textbf{항상 같은 값}이 나온다.
+        \item 예: $e^{ikx}$는 운동량이 항상 $\hbar k$\\
+              ($\hat p\,e^{ikx}=\hbar k\,e^{ikx}$).
       \end{itemize}
     \end{column}
   \end{columns}
-  \vskip6pt
+  \vskip8pt
   \begin{theorem}{Measurement}{meas}
-    측정 가능한 값 $=$ $\hat A$의 \textbf{eigenvalue}, \quad 평균 $\langle A\rangle_\psi=\langle\psi,\hat A\psi\rangle$.\\
-    측정값은 실수여야 하므로 $\hat A$는 \textbf{Hermitian}:
-    $\langle\varphi,\hat A\psi\rangle=\langle\hat A\varphi,\psi\rangle$. \hfill {\scriptsize\color{slate}(증명: 부록)}
+    물리량 $A$를 측정해서 나올 수 있는 값은 $\hat A$의 \textbf{eigenvalue}이다:
+    \quad $\hat A\psi=a\psi$.
   \end{theorem}
+  \begin{center}\small\color{slate}
+    $\Rightarrow$ ``가능한 에너지는?''이라는 질문은 ``$\hat H$의 eigenvalue는?''이라는 질문이 된다.
+  \end{center}
 \end{frame}
 
-% ===============================================================
-\section{양자화 규칙}
-\partframe{3}{양자화 규칙}{$x$와 $p$에 어떤 operator를 대응시킬 것인가}
-
-\begin{frame}{Position operator와 plane wave}
+\begin{frame}{순서가 중요하다: 불확정성}
   \begin{columns}[T]
-    \begin{column}{0.49\textwidth}
-      \begin{definition}{Position operator}{xop}
-        \[(\hat x\psi)(x)=x\,\psi(x)\]
-        (곱셈 operator). 이때
-        \[\langle x\rangle_\psi=\int x\,|\psi(x)|^2\,dx,\]
-        Born rule과 일치한다.
-      \end{definition}
+    \begin{column}{0.46\textwidth}
+      \centering
+      \begin{tikzpicture}
+        \draw[navy, line width=0.9pt, domain=-2.2:2.2, samples=200, smooth]
+          plot (\x,{2.0+0.5*exp(-(\x/0.35)^2)*cos(deg(6*\x))});
+        \node[font=\scriptsize, color=navy, anchor=west] at (2.3,2.0) {위치 확실};
+        \node[font=\scriptsize, color=slate, anchor=west] at (2.3,1.65) {파장 불분명};
+        \draw[crimson, line width=0.9pt, domain=-2.2:2.2, samples=240, smooth]
+          plot (\x,{0.5*exp(-(\x/1.6)^2)*cos(deg(6*\x))});
+        \node[font=\scriptsize, color=crimson, anchor=west] at (2.3,0) {파장 확실};
+        \node[font=\scriptsize, color=slate, anchor=west] at (2.3,-0.35) {위치 불분명};
+      \end{tikzpicture}
     \end{column}
-    \begin{column}{0.49\textwidth}
-      \begin{remarkbox}[Physical input: de Broglie]
-        실험적으로, plane wave
-        \[\psi(x,t)=e^{i(kx-\omega t)}\]
-        ($k$: wave number, $\omega$: angular frequency)는 운동량과 에너지가
-        \[p=\hbar k,\qquad E=\hbar\omega\]
-        인 입자처럼 행동한다.
-        \textbf{이 관찰을 동기로} $\hat p$를 정의한다.
-      \end{remarkbox}
+    \begin{column}{0.5\textwidth}
+      \textbf{곱하는 순서를 바꾸면 결과가 다르다:}
+      \[
+        (\hat x\hat p-\hat p\hat x)\,\psi
+        = -i\hbar\big(x\psi'-(x\psi)'\big)
+        = i\hbar\,\psi .
+      \]
+      \begin{theorem}{Commutation relation}{ccr}
+        \[
+          [\hat x,\hat p]=\hat x\hat p-\hat p\hat x=i\hbar
+        \]
+      \end{theorem}
     \end{column}
   \end{columns}
   \vskip4pt
-  \begin{remarkbox}[Idea]
-    plane wave에 $-i\hbar\,\partial_x$를 작용하면 $\hbar k=p$가 곱해진다:
-    $-i\hbar\,\partial_x e^{ikx}=\hbar k\,e^{ikx}$.
-    그러면 일반적인 $\psi$에서는 어떻게 될까? $\Rightarrow$ \textbf{Fourier transform}.
+  \begin{remarkbox}[Meaning]
+    위치와 운동량을 \textbf{동시에} 확정할 수 없다 (Heisenberg: $\Delta x\,\Delta p\ge\hbar/2$).
+    고전역학에서는 $xp=px$이므로 이런 일이 없다. 바로 이 차이가 양자역학의 핵심.
   \end{remarkbox}
 \end{frame}
 
-\begin{frame}{Momentum operator: Fourier 공간에서의 곱셈}
-  일반적인 wave function은 plane wave의 중첩이다:
+\begin{frame}{에너지 operator와 Schrödinger equation}
+  고전 에너지에 똑같이 대입한다 ($p\mapsto\hat p$):
   \[
-    \psi(x)=\frac{1}{\sqrt{2\pi}}\int_{-\infty}^{\infty}\hat\psi(k)\,e^{ikx}\,dk .
-  \]
-  \begin{proposition}{Momentum operator}{pop}
-    $\hat p=-i\hbar\,\dfrac{\partial}{\partial x}$ 로 정의하면
-    \[
-      \hat p\,\psi(x)=\frac{1}{\sqrt{2\pi}}\int\hbar k\,\hat\psi(k)\,e^{ikx}\,dk,
-      \qquad\text{즉}\qquad
-      \hat p=\mathcal F^{-1}\circ M_{\hbar k}\circ\mathcal F .
-    \]
-  \end{proposition}
-  \begin{pf}
-    적분 안으로 미분을 넣으면 각 plane wave $e^{ikx}$에 $\hbar k$가 곱해진다.
-  \end{pf}
-  \begin{remarkbox}[Symmetry]
-    $\hat x$는 $x$-공간에서, $\hat p$는 $k$-공간에서 곱셈 operator.
-    Plancherel에 의해 $\langle p\rangle_\psi=\int\hbar k\,|\hat\psi(k)|^2dk$:
-    운동량의 확률분포는 $|\hat\psi(k)|^2$.
-  \end{remarkbox}
-\end{frame}
-
-\begin{frame}{Canonical commutation relation}
-  \begin{definition}{Commutator}{comm}
-    $[\hat A,\hat B]=\hat A\hat B-\hat B\hat A$.
-  \end{definition}
-  \begin{theorem}{Canonical commutation relation}{ccr}
-    \[
-      [\hat x,\hat p]=i\hbar\,I .
-    \]
-  \end{theorem}
-  \begin{pf}
-    $[\hat x,\hat p]\psi
-      = x(-i\hbar\psi')-(-i\hbar)(x\psi)'
-      = -i\hbar x\psi'+i\hbar\psi+i\hbar x\psi'
-      = i\hbar\psi .$
-  \end{pf}
-  \begin{remarkbox}[Why infinite dimensions?]
-    $n\times n$ 행렬 $X,P$에 대해서는 불가능하다:
-    $\operatorname{tr}[X,P]=0$이지만 $\operatorname{tr}(i\hbar I_n)=i\hbar n\neq0$.
-    그래서 무대가 무한차원 $L^2$이고, $\hat x,\hat p$는 unbounded operator가 된다.
-  \end{remarkbox}
-\end{frame}
-
-\begin{frame}{Dirac의 양자화 규칙}
-  \begin{definition}{Canonical quantization}{dirac}
-    고전 물리량 $f\mapsto\hat f$를 다음을 만족하도록 대응시킨다:
-    \[
-      x\mapsto\hat x,\qquad p\mapsto\hat p,\qquad
-      \{f,g\}\ \longmapsto\ \frac{1}{i\hbar}\,[\hat f,\hat g].
-    \]
-  \end{definition}
-  \vskip2pt
-  \begin{center}
-  \renewcommand{\arraystretch}{1.5}
-  \begin{tabular}{@{}lcc@{}}
-    \toprule
-    & \textbf{Classical} & \textbf{Quantum} \\
-    \midrule
-    기본 구조 & $\{x,p\}=1$ & $\tfrac{1}{i\hbar}[\hat x,\hat p]=I$ \quad (Theorem~\ref{thm:ccr}) \\
-    시간 발전 & $\dfrac{df}{dt}=\{f,H\}$ & $\dfrac{d\hat A}{dt}=\dfrac{1}{i\hbar}[\hat A,\hat H]$ \quad (Heisenberg) \\
-    \bottomrule
-  \end{tabular}
-  \end{center}
-  \vskip2pt
-  \begin{remarkbox}[Point]
-    Part 1의 두 식이 그대로 옮겨진다. 이것이 \textbf{canonical} quantization이라는 이름의 이유.
-  \end{remarkbox}
-\end{frame}
-
-\begin{frame}{Hamiltonian과 Schrödinger equation}
-  고전 Hamiltonian에 $x\mapsto\hat x$, $p\mapsto\hat p$를 대입하면
-  \[
-    H(x,p)=\frac{p^2}{2m}+V(x)
+    H=\frac{p^2}{2m}+V(x)
     \quad\longmapsto\quad
-    \hat H=-\frac{\hbar^2}{2m}\frac{\partial^2}{\partial x^2}+V(x).
+    \hat H=-\frac{\hbar^2}{2m}\frac{d^2}{dx^2}+V(x).
   \]
-  \begin{definition}{Time evolution: Schrödinger equation}{schr}
-    상태의 시간 발전은
-    \ $\displaystyle i\hbar\,\frac{\partial\psi}{\partial t}=\hat H\psi$\
-    의 해로 정의한다.
+  \begin{definition}{Time-independent Schrödinger equation}{schr}
+    에너지가 $E$로 확정된 상태 $\varphi$는
+    \[
+      \hat H\varphi=E\varphi
+      \qquad\text{즉}\qquad
+      -\frac{\hbar^2}{2m}\varphi''+V\varphi=E\varphi
+    \]
+    를 만족한다. (에너지에 대한 \textbf{eigenvalue problem})
   \end{definition}
-  \begin{proposition}{Stationary states}{stat}
-    $\psi(x,t)=\varphi(x)\,e^{-iEt/\hbar}$가 해 $\iff$ \ $\hat H\varphi=E\varphi$
-    \quad (\textbf{eigenvalue problem}).
-  \end{proposition}
-  \begin{remarkbox}
-    동기: plane wave에서 $i\hbar\,\partial_t$는 $E=\hbar\omega$를 곱한다 (``$\hat E=\hat H$'').
-    일관성: $\hat H$가 self-adjoint이면 해는 $\psi(t)=e^{-it\hat H/\hbar}\psi_0$ (Stone), unitary이므로 $\|\psi(t)\|=1$이 유지된다.
-  \end{remarkbox}
+  \begin{keybox}
+    남은 질문: 어떤 $E$에 대해 이 방정식의 해가 존재하는가?
+  \end{keybox}
 \end{frame}
 
 % ===============================================================
-\section{예제: 상자 속 입자}
-\partframe{4}{예제: 상자 속 입자}{$\hat H$의 spectrum을 직접 계산해 보자}
+\section{갇힌 파동}
+\partframe{4}{갇힌 파동}{기타줄과 전자는 같은 이유로 띄엄띄엄하다}
 
-\begin{frame}{Particle in a box}
-  \begin{example}{Infinite square well}{box}
-    $V=0$ on $(0,L)$, 바깥에서는 $V=\infty$. 그러면 stationary state는
-    \[
-      -\frac{\hbar^2}{2m}\varphi''=E\varphi\ \ \text{on }(0,L),\qquad
-      \varphi(0)=\varphi(L)=0
-    \]
-    를 만족한다. (Sturm--Liouville eigenvalue problem)
-  \end{example}
-  \begin{theorem}{Energy quantization}{quant}
-    nontrivial solution은 다음 경우에만 존재한다:
-    \[
-      E_n=\frac{n^2\pi^2\hbar^2}{2mL^2},\qquad
-      \varphi_n(x)=\sqrt{\tfrac{2}{L}}\,\sin\frac{n\pi x}{L},\qquad n=1,2,3,\dots
-    \]
-  \end{theorem}
+\begin{frame}{기타줄: 양 끝이 고정된 파동}
+  \begin{columns}[T]
+    \begin{column}{0.48\textwidth}
+      \centering
+      \begin{tikzpicture}
+        \foreach \n/\y in {1/2.6,2/1.3,3/0} {
+          \fill[slate] (0,\y) circle (0.06);
+          \fill[slate] (4,\y) circle (0.06);
+          \draw[navy, line width=1pt, domain=0:4, samples=80, smooth]
+            plot (\x,{\y+0.45*sin(deg(\n*pi*\x/4))});
+          \draw[navy!35, line width=0.8pt, domain=0:4, samples=80, smooth]
+            plot (\x,{\y-0.45*sin(deg(\n*pi*\x/4))});
+          \node[font=\scriptsize, color=navy, anchor=west] at (4.2,\y) {$n=\n$};
+        }
+        \draw[decorate, decoration={brace, mirror, amplitude=4pt}, slate] (0,-0.6) -- (4,-0.6)
+          node[midway, below=4pt, font=\scriptsize] {$L$};
+      \end{tikzpicture}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \begin{itemize}\setlength\itemsep{5pt}
+        \item 양 끝이 묶여 있으면 \textbf{끝에서 0}이 되는 파동만 가능하다.
+        \item 줄 길이에 \textbf{반파장이 정수 개} 들어가야 한다:
+          \[
+            L=n\cdot\frac{\lambda}{2},\qquad n=1,2,3,\dots
+          \]
+        \item 그래서 기타줄은 \textbf{정해진 음} (기본음, 배음)만 낸다.
+      \end{itemize}
+    \end{column}
+  \end{columns}
+  \vskip8pt
+  \begin{keybox}
+    \textbf{갇힌 파동} $\Rightarrow$ 허용되는 파장이 \textbf{띄엄띄엄}
+  \end{keybox}
 \end{frame}
 
-\begin{frame}{Proof와 그림}
+\begin{frame}{상자 속 전자: 기타줄과 똑같다}
   \begin{columns}[T]
     \begin{column}{0.55\textwidth}
-      \begin{pf}
-        \textbf{Step 1.} $E>0$:\ 부분적분과 경계조건으로
+      전자가 길이 $L$인 상자에 갇혀 있다.\\
+      양 끝에서 $\psi=0$: \textbf{기타줄과 같은 조건}.\\[4pt]
+      \textbf{기타줄 논리 + de Broglie:}
+      \[
+        \lambda_n=\frac{2L}{n}
+        \ \Rightarrow\
+        p_n=\frac{h}{\lambda_n}=\frac{nh}{2L}
+        \ \Rightarrow\
+        E_n=\frac{p_n^2}{2m}
+      \]
+      \begin{theorem}{Energy quantization}{quant}
         \[
-          E\|\varphi\|^2=\langle\varphi,\hat H\varphi\rangle
-          =\frac{\hbar^2}{2m}\int_0^L|\varphi'|^2dx>0 .
+          E_n=\frac{n^2\pi^2\hbar^2}{2mL^2},\qquad n=1,2,3,\dots
         \]
-        \textbf{Step 2.} $k=\sqrt{2mE}/\hbar$라 하면
-        $\varphi=A\sin kx+B\cos kx$.\\
-        $\varphi(0)=0\Rightarrow B=0$.\\
-        $\varphi(L)=0\Rightarrow\sin kL=0\Rightarrow k=\dfrac{n\pi}{L}$.\\[2pt]
-        \textbf{Step 3.} $\|\varphi\|=1$에서 $A=\sqrt{2/L}$.
-      \end{pf}
-      \vskip4pt
-      \begin{remarkbox}[Point]
-        이산성의 원인은 \textbf{경계조건}이다.
-        미분방정식만으로는 모든 $E>0$이 가능하다.
+      \end{theorem}
+      \begin{remarkbox}
+        $\hat H\varphi=E\varphi$를 직접 풀어도 같다: $\varphi_n=\sin(n\pi x/L)$.
       \end{remarkbox}
     \end{column}
     \begin{column}{0.42\textwidth}
@@ -594,7 +563,49 @@
         \end{axis}
       \end{tikzpicture}
       \\[-2pt]
-      {\scriptsize\color{slate} $E_n\propto n^2$,\ \ $\varphi_n$은 $n-1$개의 node}
+      {\scriptsize\color{slate} $E_n\propto n^2$: 에너지 사이에 \textbf{빈틈}이 있다}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{수소 원자로 돌아가기}
+  \begin{columns}[T]
+    \begin{column}{0.5\textwidth}
+      \centering
+      \begin{tikzpicture}[yscale=0.95]
+        \draw[-{Stealth}, slate] (-0.3,-0.1) -- (-0.3,4.3) node[above, font=\scriptsize] {$E$};
+        \foreach \n in {1,...,6} {
+          \pgfmathsetmacro{\y}{4-0.29*13.6/(\n*\n)}
+          \draw[ink, line width=0.8pt] (0,\y) -- (4.2,\y);
+        }
+        \draw[mute, dashed] (0,4) -- (4.2,4);
+        \node[font=\scriptsize, anchor=west] at (4.25,{4-0.29*13.6}) {$n=1$};
+        \node[font=\scriptsize, anchor=west] at (4.25,{4-0.29*13.6/4}) {$n=2$};
+        \node[font=\scriptsize, anchor=west] at (4.25,{4-0.29*13.6/9-0.05}) {$n=3$};
+        \foreach \n/\l/\xx in {3/656/0.8,4/486/1.6,5/434/2.4,6/410/3.2} {
+          \definecolor{wl}{wave}{\l}
+          \pgfmathsetmacro{\yt}{4-0.29*13.6/(\n*\n)}
+          \pgfmathsetmacro{\yb}{4-0.29*13.6/4}
+          \draw[-{Stealth[length=5pt]}, wl, line width=1.4pt] (\xx,\yt) -- (\xx,\yb);
+          \node[font=\tiny, color=slate, below] at (\xx,\yb) {\l};
+        }
+        \begin{scope}[yshift=-0.9cm, xshift=0cm] \hlines{4.2}{0.35} \end{scope}
+      \end{tikzpicture}
+    \end{column}
+    \begin{column}{0.47\textwidth}
+      \begin{itemize}\setlength\itemsep{5pt}
+        \item 전자는 원자핵의 전기적 인력에 \textbf{갇힌 파동}이다.
+        \item 같은 원리로 에너지가 띄엄띄엄:
+          \[
+            E_n=-\frac{13.6\ \text{eV}}{n^2}
+          \]
+        \item 높은 준위에서 낮은 준위로 떨어질 때
+          그 \textbf{차이만큼의 빛}을 낸다:
+          \[
+            E_m-E_n=\frac{hc}{\lambda}
+          \]
+        \item 차이가 띄엄띄엄 $\Rightarrow$ \textbf{색도 띄엄띄엄}.
+      \end{itemize}
     \end{column}
   \end{columns}
 \end{frame}
@@ -610,42 +621,40 @@
     \toprule
     & \textbf{Classical mechanics} & \textbf{Quantum mechanics} \\
     \midrule
-    상태 & $(x,p)\in\mathbb R^2$ & $\psi\in L^2(\mathbb R)$,\ $\|\psi\|=1$ \\
-    물리량 & 함수 $f(x,p)$ & Hermitian operator $\hat A$ \\
-    측정값 & $f(x,p)$ (확정적) & $\hat A$의 eigenvalue (확률적) \\
-    대수 구조 & $\{x,p\}=1$ & $[\hat x,\hat p]=i\hbar$ \\
-    시간 발전 & Hamilton's equations & Schrödinger equation \\
+    상태 & 점 $(x,p)$ & 파동함수 $\psi(x)$ \\
+    물리량 & 숫자 $x,\ p,\ H$ & operator $\hat x,\ \hat p=-i\hbar\,\tfrac{d}{dx},\ \hat H$ \\
+    측정값 & 정확히 하나 & eigenvalue 중 하나 (확률적) \\
+    순서 & $xp=px$ & $\hat x\hat p-\hat p\hat x=i\hbar$ \\
+    갇힌 입자의 에너지 & 연속 & \textbf{띄엄띄엄} ($E_n$) \\
     \bottomrule
   \end{tabular}
   \end{center}
   \vskip6pt
   \begin{keybox}
-    \textbf{Answer.}\ 물리량을 operator로 바꾸면 측정값은 그 \textbf{spectrum}이 되고,\\
-    경계조건이 있는 문제에서는 spectrum이 \textbf{이산적}이다. \ $\Rightarrow$ ``양자화''
+    \textbf{Answer.}\ 전자는 파동이고, 갇힌 파동은 \textbf{특정한 진동만} 할 수 있다.\\
+    그래서 원자의 에너지와 빛의 색이 띄엄띄엄하다. \ $\Rightarrow$ ``양자화''
   \end{keybox}
 \end{frame}
 
-\begin{frame}{Further remarks (수학적 여담)}
-  \begin{remarkbox}[1. Domain.]
-    $\hat p=-i\hbar\,\partial_x$는 unbounded라 $L^2$ 전체에서 정의되지 않는다.
-    dense domain 위에서 정의하고, spectral theorem을 쓰려면 Hermitian(symmetric)보다 강한
-    \textbf{self-adjoint} 조건이 필요하다.
+\begin{frame}{수학과의 연결}
+  \begin{remarkbox}[1. Eigenvalue problem.]
+    기타줄과 상자 속 전자는 둘 다 $-\varphi''=\mu\varphi,\ \varphi(0)=\varphi(L)=0$.
+    \textbf{Fourier series}, \textbf{Sturm--Liouville theory}와 같은 문제다.
   \end{remarkbox}
-  \begin{remarkbox}[2. Uniqueness.]
-    \textbf{Stone--von Neumann theorem}: CCR의 (Weyl 형태) irreducible representation은
-    unitary equivalence를 제외하면 유일하다. 즉 Schrödinger representation $(\hat x,\hat p)$는 사실상 유일한 선택이다.
+  \begin{remarkbox}[2. Linear algebra in infinite dimensions.]
+    상태는 함수 공간 $L^2$의 벡터, 물리량은 \textbf{Hermitian operator}, 측정값은 \textbf{spectrum}.
+    $[\hat x,\hat p]=i\hbar$는 유한 행렬로는 불가능하다 (양변의 trace를 비교).
   \end{remarkbox}
-  \begin{remarkbox}[3. Limitation.]
-    \textbf{Groenewold--van Hove theorem}: 모든 다항식 $f(x,p)$에 대해
-    $\{f,g\}\mapsto\frac{1}{i\hbar}[\hat f,\hat g]$를 정확히 만족하는 대응은 존재하지 않는다.
-    Dirac 규칙은 $\hbar\to0$ 극한에서만 성립하는 원리이다.
+  \begin{remarkbox}[3. Fourier transform.]
+    $\hat p$는 Fourier 변환하면 $\hbar k$를 곱하는 operator.
+    ``위치가 좁으면 파장이 퍼진다''는 불확정성은 Fourier 변환의 성질이다.
   \end{remarkbox}
 \end{frame}
 
 \begin{frame}{References}
   \small
   \begin{itemize}\setlength\itemsep{6pt}
-    \item P.\,A.\,M. Dirac, \emph{The Principles of Quantum Mechanics}, 4th ed., Oxford University Press, 1958.
+    \item R.\,P. Feynman, R.\,B. Leighton, M. Sands, \emph{The Feynman Lectures on Physics}, Vol.~III, Addison-Wesley, 1965.
     \item D.\,J. Griffiths and D.\,F. Schroeter, \emph{Introduction to Quantum Mechanics}, 3rd ed., Cambridge University Press, 2018.
     \item B.\,C. Hall, \emph{Quantum Theory for Mathematicians}, Graduate Texts in Mathematics 267, Springer, 2013.
   \end{itemize}
@@ -655,30 +664,6 @@
     {\color{slate}Questions?}
   \end{center}
   \vfill
-\end{frame}
-
-\appendix
-\begin{frame}{Appendix: 측정값이 실수 $\iff$ Hermitian}
-  \begin{theorem}{}{realherm}
-    $\hat A$가 complex Hilbert space 위의 linear operator일 때,
-    \[
-      \langle\psi,\hat A\psi\rangle\in\mathbb R\ \ \forall\psi
-      \quad\Longleftrightarrow\quad
-      \langle\varphi,\hat A\chi\rangle=\langle\hat A\varphi,\chi\rangle\ \ \forall\varphi,\chi\ \ (\text{Hermitian}).
-    \]
-  \end{theorem}
-  \begin{pf}
-    ($\Leftarrow$) $\langle\psi,\hat A\psi\rangle=\langle\hat A\psi,\psi\rangle=\overline{\langle\psi,\hat A\psi\rangle}$.
-    \ ($\Rightarrow$) $q(\psi)=\langle\psi,\hat A\psi\rangle$, $a=\langle\varphi,\hat A\chi\rangle$, $b=\langle\chi,\hat A\varphi\rangle$라 하면
-    \[
-      q(\varphi+\chi)-q(\varphi)-q(\chi)=a+b\in\mathbb R,\qquad
-      q(\varphi+i\chi)-q(\varphi)-q(\chi)=i(a-b)\in\mathbb R .
-    \]
-    따라서 $\operatorname{Im}a=-\operatorname{Im}b$, $\operatorname{Re}a=\operatorname{Re}b$, 즉 $a=\bar b=\langle\hat A\varphi,\chi\rangle$.
-  \end{pf}
-  \begin{corollary}{}{eig}
-    Hermitian operator의 eigenvalue는 실수이고, 서로 다른 eigenvalue의 eigenvector는 직교한다.
-  \end{corollary}
 \end{frame}
 
 \end{document}
